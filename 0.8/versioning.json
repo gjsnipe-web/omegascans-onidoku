@@ -8,6 +8,12 @@
       "name": "OmegaScans",
       "version": "0.1.1",
       "websiteBaseURL": "https://omegascans.org"
+    },
+    {
+      "id": "Comicland",
+      "name": "Comicland",
+      "version": "0.1.0",
+      "websiteBaseURL": "https://comicland.org"
     }
   ]
 }
