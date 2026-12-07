@@ -186,29 +186,25 @@ var _Sources = (() => {
     }
 
     parseChapterImages(html) {
-      const marker = '\\\"images\\\":[';
-      const start = html.indexOf(marker);
-      if (start < 0) throw new Error("Toonz: liste d'images introuvable dans le lecteur.");
-      const open = html.indexOf("[", start);
-      let depth = 0, inString = false, escaped = false, close = -1;
-      for (let i = open; i < html.length; i++) {
-        const ch = html.charAt(i);
-        if (inString) {
-          if (escaped) escaped = false;
-          else if (ch === "\\") escaped = true;
-          else if (ch === '"') inString = false;
-        } else if (ch === '"') inString = true;
-        else if (ch === "[") depth++;
-        else if (ch === "]" && --depth === 0) { close = i; break; }
+      // Toonz injects reader data in a Next.js self.__next_f.push stream.
+      // The image list is nested under chapter.images, but may be escaped
+      // differently depending on the response serialization. Match filenames
+      // directly instead of relying on a brittle '"images":[' marker.
+      const matches = String(html || "").matchAll(
+        /\\?"filename\\?":\s*\\?"(chapters\/[^"'\s\\]+)\\?"/g
+      );
+      const seen = new Set();
+      const pages = [];
+      for (const match of matches) {
+        const filename = String(match[1] || "").replace(/\\/g, "");
+        if (!filename || seen.has(filename)) continue;
+        seen.add(filename);
+        pages.push(SITE + "/uploads/" + filename.replace(/^\/+/, ""));
       }
-      if (close < 0) throw new Error("Toonz: données des images incomplètes.");
-      const raw = html.slice(open, close + 1).replace(/\\"/g, '"');
-      let images;
-      try { images = JSON.parse(raw); }
-      catch (_) { throw new Error("Toonz: format des images non reconnu."); }
-      return images.filter((img) => img && img.filename)
-        .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
-        .map((img) => SITE + "/uploads/" + img.filename);
+      if (!pages.length) {
+        throw new Error("Toonz: aucune image de chapitre détectée dans les données du lecteur.");
+      }
+      return pages;
     }
 
     async getChapterDetails(mangaId, chapterId) {
