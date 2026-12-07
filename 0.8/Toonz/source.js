@@ -53,13 +53,13 @@ var _Sources = (() => {
       return this.decodeHTML(String(html || "")
         .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
         .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
-        .replace(/<[^>]+>/g, " ").replace(/\\s+/g, " ")).trim();
+        .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).trim();
     }
 
     absoluteURL(value) {
       const url = this.decodeHTML(String(value || "").trim());
       if (!url) return "";
-      if (/^https?:\\/\\//i.test(url)) return url;
+      if (/^https?:\/\//i.test(url)) return url;
       if (url.startsWith("//")) return "https:" + url;
       return SITE + (url.startsWith("/") ? "" : "/") + url;
     }
@@ -195,14 +195,14 @@ var _Sources = (() => {
         const ch = html.charAt(i);
         if (inString) {
           if (escaped) escaped = false;
-          else if (ch === "\\\\") escaped = true;
+          else if (ch === "\\") escaped = true;
           else if (ch === '"') inString = false;
         } else if (ch === '"') inString = true;
         else if (ch === "[") depth++;
         else if (ch === "]" && --depth === 0) { close = i; break; }
       }
       if (close < 0) throw new Error("Toonz: données des images incomplètes.");
-      const raw = html.slice(open, close + 1).replace(/\\"/g, '"').replace(/\\\\/g, "\\\\");
+      const raw = html.slice(open, close + 1).replace(/\\"/g, '"');
       let images;
       try { images = JSON.parse(raw); }
       catch (_) { throw new Error("Toonz: format des images non reconnu."); }
