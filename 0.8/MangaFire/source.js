@@ -156,17 +156,19 @@ var _Sources = (() => {
     async getChapters(mangaId) {
       const hid = hidFromId(mangaId), found = new Map();
       for (let page = 1; page <= 250; page++) {
-        const response = list(await this.api("/titles/" + hid + "/chapters", { language: "en", sort: "number", order: "desc", limit: 200, page }));
+        const response = list(await this.api("/titles/" + hid + "/chapters", { sort: "number", order: "desc", limit: 200, page }));
         if (response.page !== page) throw new Error("MangaFire: pagination des chapitres incohérente");
         for (const item of response.items) {
           const chapter = obj(item, "chapter");
-          if (String(chapter.language) !== "en") continue;
+          const language = String(chapter.language || "").toLowerCase();
+          const languageLabels = { en: "EN", fr: "FR", es: "ES", "es-la": "ES-LA", ja: "JA", pt: "PT", "pt-br": "PT-BR" };
+          const languageLabel = languageLabels[language] || language.toUpperCase() || "LANG";
           const number = Number(chapter.number);
           const id = "/title/" + hid + "/chapter/" + Number(chapter.id);
           if (!Number.isFinite(number) || !Number.isFinite(Number(chapter.id))) continue;
           if (!found.has(id)) found.set(id, App.createChapter({
-            id, name: ["Chapter " + number, txt(chapter.name)].filter(Boolean).join(": "),
-            chapNum: number, langCode: "en", sortingIndex: number,
+            id, name: ["Chapter " + number, txt(chapter.name), "[" + languageLabel + "]"].filter(Boolean).join(": "),
+            chapNum: number, langCode: language || "en", sortingIndex: number,
             time: chapter.createdAt ? new Date(Number(chapter.createdAt) * 1000) : undefined
           }));
         }
@@ -191,7 +193,7 @@ var _Sources = (() => {
     async getViewMoreItems() { return App.createPagedResults({ results: [] }); }
   }
   const MangaFireInfo = {
-    version: "0.1.0", name: "MangaFire (Onidoku)", author: "Custom community source",
+    version: "0.1.1", name: "MangaFire (Onidoku)", author: "Custom community source",
     description: "Recherche et lecture MangaFire via son API publique signée.",
     contentRating: "ADULT", websiteBaseURL: SITE, sourceTags: [], intents: 5
   };
