@@ -19,6 +19,14 @@ These sources connect to the websites' publicly accessible endpoints. They are i
 
 ## Sources
 
+### Hentai18
+
+- Website: https://hentai18.net
+- Content rating: **Adult**
+- Search: public HTML search page (`/search?s=`).
+- Series information and chapter list: series-page HTML.
+- Chapter reader: image URLs extracted from the chapter page HTML. This supports the different JPG and WEBP filename patterns without constructing image URLs.
+
 ### Ortega Scan
 
 - Website: https://ortegascans.fr
@@ -26,7 +34,6 @@ These sources connect to the websites' publicly accessible endpoints. They are i
 - Search: Ortega Scan's public series-search API.
 - Series information and chapter list: series-page Next.js data (`initialData.manga.chapters`).
 - Chapter reader: image URLs extracted from the chapter page HTML.
-
 
 ### Comicland
 
@@ -58,6 +65,8 @@ The published Paperback 0.8 repository is organised as follows:
 ├── versioning.json
 ├── Comicland/
 │   └── source.js
+├── Hentai18/
+│   └── source.js
 ├── OmegaScans/
 │   └── source.js
 ├── OrtegaScan/
@@ -82,7 +91,7 @@ This repository contains source definitions; it is not a reader application and 
 - Website APIs and page structures can change without notice. A source that installs successfully may still have incomplete search results or fail to load some series, chapters, or pages.
 - Search pagination and other advanced features may not be implemented by every source.
 - Sources can only retrieve content made available by the corresponding website and the source's requests. They do not bypass authentication, paywalls, access restrictions, or locked chapters.
-- Comicland, OmegaScans and Ortega Scan are marked **Adult**. Use them only where lawful and age-appropriate.
+- Comicland, OmegaScans, Ortega Scan and Hentai18 are marked **Adult**. Use them only where lawful and age-appropriate.
 
 ## Troubleshooting installation
 

@@ -26,6 +26,12 @@
       "name": "Ortega Scan",
       "version": "0.1.0",
       "websiteBaseURL": "https://ortegascans.fr"
+    },
+    {
+      "id": "Hentai18",
+      "name": "Hentai18",
+      "version": "0.1.0",
+      "websiteBaseURL": "https://hentai18.net"
     }
   ]
 }
