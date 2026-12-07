@@ -1,0 +1,12 @@
+{
+  "builtWith": {
+    "types": "0.8.0"
+  },
+  "sources": [
+    {
+      "id": "OmegaScans",
+      "name": "OmegaScans",
+      "version": "0.1.0"
+    }
+  ]
+}
