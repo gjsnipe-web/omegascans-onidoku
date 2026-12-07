@@ -113,6 +113,7 @@ var _Sources = (() => {
         }
       });
     }
+    async getCloudflareBypassRequestAsync() { return App.createRequest({ url: SITE, method: "GET" }); }
     async api(path, params) {
       const request = App.createRequest({ url: apiURL(path, params), method: "GET" });
       const response = await this.requestManager.schedule(request, 1);
@@ -180,7 +181,7 @@ var _Sources = (() => {
       if (!Array.isArray(data.pages) || !data.pages.length) throw new Error("MangaFire: aucune page trouvée dans le lecteur");
       const pages = data.pages.map(page => {
         const url = abs(obj(page, "reader page").url);
-        if (!/^https?:\/\/.+\.(?:jpe?g|png|webp)(?:[?#].*)?$/i.test(url)) throw new Error("MangaFire: URL d'image invalide dans le lecteur");
+        if (!/^https?:\/\//i.test(url) || /\.(?:svg|gif|ico)(?:[?#]|$)/i.test(url) || !(/\.(?:jpe?g|png|webp|avif|bmp)(?:[?#]|$)/i.test(url) || /\/(?:page|image|media|chapter|cdn)\//i.test(url))) throw new Error("MangaFire: URL d'image invalide dans le lecteur");
         return url;
       });
       return App.createChapterDetails({ id: chapterId, mangaId, pages });
