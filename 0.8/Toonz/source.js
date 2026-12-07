@@ -51,8 +51,8 @@ var _Sources = (() => {
 
     textContent(html) {
       return this.decodeHTML(String(html || "")
-        .replace(/<script\\b[\\s\\S]*?<\\/script>/gi, " ")
-        .replace(/<style\\b[\\s\\S]*?<\\/style>/gi, " ")
+        .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+        .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
         .replace(/<[^>]+>/g, " ").replace(/\\s+/g, " ")).trim();
     }
 
@@ -91,18 +91,18 @@ var _Sources = (() => {
     }
 
     extractSeries(html, fallbackSlug) {
-      const title = this.textContent((html.match(/<main\\b[\\s\\S]*?<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i) || html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i) || [])[1] || "")
+      const title = this.textContent((html.match(/<main\b[\s\S]*?<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "")
         || fallbackSlug.replace(/-/g, " ");
       const marker = html.match(/data-comic-id=["']([^"']+)["']/i);
-      const canonical = this.attribute((html.match(/<link\\b[^>]*rel=["']canonical["'][^>]*>/i) || [])[0], "href");
+      const canonical = this.attribute((html.match(/<link\b[^>]*rel=["']canonical["'][^>]*>/i) || [])[0], "href");
       const path = canonical && canonical.indexOf(SITE) === 0 ? canonical.slice(SITE.length) : "/manhwa/" + fallbackSlug;
-      const coverTag = (html.match(/<img\\b[^>]*data-cover[^>]*>/i) || [])[0] || "";
-      const cover = this.attribute(coverTag, "src") || this.attribute((html.match(/<meta\\b[^>]*property=["']og:image["'][^>]*>/i) || [])[0], "content");
-      const description = this.textContent((html.match(/<meta\\b[^>]*name=["']description["'][^>]*>/i) || [])[0]
-        ? this.attribute((html.match(/<meta\\b[^>]*name=["']description["'][^>]*>/i) || [])[0], "content") : "");
-      const statusMatch = html.match(/<dt[^>]*>\\s*Status\\s*<\\/dt>\\s*<dd[^>]*>([\\s\\S]*?)<\\/dd>/i);
+      const coverTag = (html.match(/<img\b[^>]*data-cover[^>]*>/i) || [])[0] || "";
+      const cover = this.attribute(coverTag, "src") || this.attribute((html.match(/<meta\b[^>]*property=["']og:image["'][^>]*>/i) || [])[0], "content");
+      const description = this.textContent((html.match(/<meta\b[^>]*name=["']description["'][^>]*>/i) || [])[0]
+        ? this.attribute((html.match(/<meta\b[^>]*name=["']description["'][^>]*>/i) || [])[0], "content") : "");
+      const statusMatch = html.match(/<dt[^>]*>\s*Status\s*<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/i);
       const genres = [];
-      const genreRegex = /<a\\b[^>]*href=["']\\/genre\\/([^"']+)["'][^>]*>([\\s\\S]*?)<\\/a>/gi;
+      const genreRegex = /<a\b[^>]*href=["']\/genre\/([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
       let gm;
       while ((gm = genreRegex.exec(html)) !== null) genres.push(this.textContent(gm[2]));
       return {
@@ -119,15 +119,15 @@ var _Sources = (() => {
         "&sort=popular" + (page > 1 ? "&page=" + page : "");
       const html = await this.request(url);
       const found = new Map();
-      const anchorRegex = /<a\\b[^>]*href=["'](\\/(?:manhwa|manga|manhua)\\/[^"'?#]+)["'][^>]*>[\\s\\S]*?<\\/a>/gi;
+      const anchorRegex = /<a\b[^>]*href=["'](\/(?:manhwa|manga|manhua)\/[^"'?#]+)["'][^>]*>[\s\S]*?<\/a>/gi;
       let match;
       while ((match = anchorRegex.exec(html)) !== null) {
         const block = match[0];
         const path = match[1];
         const slug = this.slugFromPath(path);
         if (!slug || found.has(slug)) continue;
-        const img = (block.match(/<img\\b[^>]*>/i) || [])[0] || "";
-        const title = this.textContent((block.match(/<h[1-6]\\b[^>]*>[\\s\\S]*?<\\/h[1-6]>/i) || [])[0] || "")
+        const img = (block.match(/<img\b[^>]*>/i) || [])[0] || "";
+        const title = this.textContent((block.match(/<h[1-6]\b[^>]*>[\s\S]*?<\/h[1-6]>/i) || [])[0] || "")
           || this.attribute(img, "alt") || slug.replace(/-/g, " ");
         const image = this.absoluteURL(this.attribute(img, "src") || this.attribute(img, "data-src"));
         found.set(slug, { slug, path, title, image });
@@ -176,7 +176,7 @@ var _Sources = (() => {
         const number = Number(row.chapterNumber);
         return App.createChapter({
           id: chapterId || String(row.id),
-          name: row.title && !/^chapter\\s*[\\d.]*$/i.test(row.title) ? row.title : "Chapitre " + (Number.isFinite(number) ? number : index + 1),
+          name: row.title && !/^chapter\s*[\d.]*$/i.test(row.title) ? row.title : "Chapitre " + (Number.isFinite(number) ? number : index + 1),
           chapNum: Number.isFinite(number) ? number : index + 1,
           langCode: "🇬🇧",
           sortingIndex: Number.isFinite(number) ? number : index + 1,
@@ -186,7 +186,7 @@ var _Sources = (() => {
     }
 
     parseChapterImages(html) {
-      const marker = '\\\"images\\\":[';
+      const marker = '\\"images\\":[';
       const start = html.indexOf(marker);
       if (start < 0) throw new Error("Toonz: liste d'images introuvable dans le lecteur.");
       const open = html.indexOf("[", start);
@@ -202,7 +202,7 @@ var _Sources = (() => {
         else if (ch === "]" && --depth === 0) { close = i; break; }
       }
       if (close < 0) throw new Error("Toonz: données des images incomplètes.");
-      const raw = html.slice(open, close + 1).replace(/\\\\"/g, '"').replace(/\\\\\\\\/g, "\\\\");
+      const raw = html.slice(open, close + 1).replace(/\\"/g, '"').replace(/\\\\/g, "\\\\");
       let images;
       try { images = JSON.parse(raw); }
       catch (_) { throw new Error("Toonz: format des images non reconnu."); }
