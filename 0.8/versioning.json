@@ -44,6 +44,12 @@
       "name": "Toonz",
       "version": "0.1.0",
       "websiteBaseURL": "https://toonz.to"
+    },
+    {
+      "id": "MangaFire",
+      "name": "MangaFire",
+      "version": "0.1.0",
+      "websiteBaseURL": "https://mangafire.to"
     }
   ]
 }
