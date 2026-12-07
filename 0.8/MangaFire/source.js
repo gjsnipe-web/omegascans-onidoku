@@ -47,7 +47,8 @@ var _Sources = (() => {
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(params || {})) query.append(key, String(value));
     query.sort();
-    const token = sign(path + (query.size ? "?" + query.toString() : ""));
+    const queryString = query.toString();
+    const token = sign(path + (queryString ? "?" + queryString : ""));
     query.set("vrf", token);
     return SITE + "/api" + path + "?" + query.toString();
   }
