@@ -24,11 +24,8 @@ var _Sources = (() => {
   }
   const stages = TABLES.map((table, i) => ({ table: fromBase64(table), key: fromBase64(KEYS[i]), initial: [90, 53, 186][i] }));
   function sign(path) {
-    const encoded = encodeURIComponent(path); let bytes = [];
-    for (let i = 0; i < encoded.length; i++) {
-      if (encoded[i] === "%") { bytes.push(parseInt(encoded.slice(i + 1, i + 3), 16)); i += 2; }
-      else bytes.push(encoded.charCodeAt(i));
-    }
+    // MangaFire signs the UTF-8 bytes of the exact URL path + sorted query string.
+    const bytes = Array.from(new TextEncoder().encode(path));
     for (const stage of stages) {
       let previous = stage.initial;
       bytes = bytes.map((byte, index) => {
@@ -47,12 +44,12 @@ var _Sources = (() => {
   }
   function apiURL(path, params) {
     if (!/^\/(?:titles(?:\/[a-z0-9]+(?:\/chapters)?)?|chapters\/\d+|top-titles|filter-options)$/i.test(path)) throw new Error("MangaFire: invalid API path");
-    const entries = Object.entries(params || {}).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
-    const raw = entries.map(([k, v]) => k + "=" + v).join("&");
-    const token = sign(path + (raw ? "?" + raw : ""));
-    const query = entries.map(([k, v]) => encodeURIComponent(k) + "=" + encodeURIComponent(String(v)));
-    query.push("vrf=" + token);
-    return SITE + "/api" + path + "?" + query.join("&");
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(params || {})) query.append(key, String(value));
+    query.sort();
+    const token = sign(path + (query.size ? "?" + query.toString() : ""));
+    query.set("vrf", token);
+    return SITE + "/api" + path + "?" + query.toString();
   }
   function obj(value, label) {
     if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("MangaFire: invalid " + label);
