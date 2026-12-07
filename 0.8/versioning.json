@@ -38,6 +38,12 @@
       "name": "Girl Mafia Boss",
       "version": "0.1.0",
       "websiteBaseURL": "https://girlxmafiabosscomic.com"
+    },
+    {
+      "id": "Toonz",
+      "name": "Toonz",
+      "version": "0.1.0",
+      "websiteBaseURL": "https://toonz.to"
     }
   ]
 }
