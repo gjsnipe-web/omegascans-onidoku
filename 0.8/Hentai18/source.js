@@ -295,7 +295,7 @@ var _Sources = (() => {
       return Array.from(itemsBySlug.values())
         .filter((item) => item.title)
         .map((item) => App.createMangaTile({
-          id: item.slug,
+          mangaId: item.slug,
           title: App.createIconText({ text: item.title }),
           image: item.image || "",
           subtitleText: App.createIconText({ text: "" })
@@ -329,7 +329,7 @@ var _Sources = (() => {
   }
 
   const Hentai18Info = {
-    version: "0.1.3",
+    version: "0.1.4",
     name: "Hentai18 (Onidoku)",
     author: "Custom community source",
     description: "Search and read Hentai18 manga and manhwa using its public HTML pages.",
