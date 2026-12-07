@@ -242,7 +242,7 @@ var _Sources = (() => {
 
 
     extractHomepageSection(html, wantedTitle) {
-      const headingRegex = /<h([1-6])\\b[^>]*>([\\s\\S]*?)<\\/h\\1>/gi;
+      const headingRegex = /<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi;
       const headings = [];
       let match;
       while ((match = headingRegex.exec(html)) !== null) {
@@ -262,24 +262,24 @@ var _Sources = (() => {
 
     extractHomepageItems(sectionHtml) {
       const itemsBySlug = new Map();
-      const anchorRegex = /<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi;
+      const anchorRegex = /<a\b[^>]*>[\s\S]*?<\/a>/gi;
       let match;
 
       while ((match = anchorRegex.exec(sectionHtml)) !== null) {
         const block = match[0];
         const openingTag = block.slice(0, block.indexOf(">") + 1);
         const href = this.attribute(openingTag, "href");
-        if (!href || !/\\/read-hentai\\//i.test(href)) continue;
+        if (!href || !/\/read-hentai\//i.test(href)) continue;
 
         const slug = this.slugFromURL(href);
         if (!slug || /-chapter-/i.test(slug) || /-oneshot(?:-|$)/i.test(slug)) continue;
 
-        const imgTag = (block.match(/<img\\b[^>]*>/i) || [])[0] || "";
-        const rawTitle = this.textContent(block.replace(/<img\\b[^>]*>/gi, " "));
+        const imgTag = (block.match(/<img\b[^>]*>/i) || [])[0] || "";
+        const rawTitle = this.textContent(block.replace(/<img\b[^>]*>/gi, " "));
         const titleFromAlt = this.attribute(imgTag, "alt");
         const titleFromTitle = this.attribute(openingTag, "title");
         const candidateTitle = rawTitle || titleFromAlt || titleFromTitle || "";
-        const title = /^(oneshot|read now|details|chapter\\s*\\d+)$/i.test(candidateTitle) ? "" : candidateTitle;
+        const title = /^(oneshot|read now|details|chapter\s*\d+)$/i.test(candidateTitle) ? "" : candidateTitle;
         const imageValue = this.attribute(imgTag, "data-src")
           || this.attribute(imgTag, "data-lazy-src")
           || this.attribute(imgTag, "data-original")
@@ -329,7 +329,7 @@ var _Sources = (() => {
   }
 
   const Hentai18Info = {
-    version: "0.1.2",
+    version: "0.1.3",
     name: "Hentai18 (Onidoku)",
     author: "Custom community source",
     description: "Search and read Hentai18 manga and manhwa using its public HTML pages.",
