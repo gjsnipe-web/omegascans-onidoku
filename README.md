@@ -53,6 +53,14 @@ These sources connect to the websites' publicly accessible endpoints. They are i
 - Chapter list: OmegaScans' chapter-query API.
 - Chapter reader: image URLs returned by the chapter API.
 
+### Girl Mafia Boss
+
+- Website: https://girlxmafiabosscomic.com
+- Comic: *The Daily Life Of A Girl And The Mafia Boss She Kidnapped*
+- Search: dedicated entry for this single comic.
+- Episode list: Toocheke episode navigation carousel.
+- Chapter reader: page image URLs extracted from the public `#spliced-comic` reader area.
+
 ### WEBTOON
 
 A WEBTOON source package is still present in the repository, but it is **not considered a supported or maintained source**. Its chapter-page results have proved unreliable. It is not recommended for use.
@@ -65,6 +73,8 @@ The published Paperback 0.8 repository is organised as follows:
 0.8/
 ├── versioning.json
 ├── Comicland/
+│   └── source.js
+├── GirlMafiaBoss/
 │   └── source.js
 ├── Hentai18/
 │   └── source.js
