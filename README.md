@@ -60,6 +60,8 @@ The published Paperback 0.8 repository is organised as follows:
 │   └── source.js
 ├── OmegaScans/
 │   └── source.js
+├── OrtegaScan/
+│   └── source.js
 └── WEBTOON/
     └── source.js
 ```
@@ -80,7 +82,7 @@ This repository contains source definitions; it is not a reader application and 
 - Website APIs and page structures can change without notice. A source that installs successfully may still have incomplete search results or fail to load some series, chapters, or pages.
 - Search pagination and other advanced features may not be implemented by every source.
 - Sources can only retrieve content made available by the corresponding website and the source's requests. They do not bypass authentication, paywalls, access restrictions, or locked chapters.
-- Both Comicland and OmegaScans are marked **Adult**. Use them only where lawful and age-appropriate.
+- Comicland, OmegaScans and Ortega Scan are marked **Adult**. Use them only where lawful and age-appropriate.
 
 ## Troubleshooting installation
 
