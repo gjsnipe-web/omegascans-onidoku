@@ -116,7 +116,7 @@ var _Sources = (() => {
           image: this.absoluteURL(series.coverImage) || undefined,
           desc: series.description || "",
           status: series.status || "Unknown",
-          hentai: !!series.isExplicit,
+          hentai: true,
           tags: tags
         })
       });
