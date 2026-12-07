@@ -19,6 +19,15 @@ These sources connect to the websites' publicly accessible endpoints. They are i
 
 ## Sources
 
+### Ortega Scan
+
+- Website: https://ortegascans.fr
+- Content rating: **Adult**
+- Search: Ortega Scan's public series-search API.
+- Series information and chapter list: series-page Next.js data (`initialData.manga.chapters`).
+- Chapter reader: image URLs extracted from the chapter page HTML.
+
+
 ### Comicland
 
 - Website: https://comicland.org
