@@ -177,7 +177,7 @@ var _Sources = (() => {
         const block = match[0];
         const openingTag = block.slice(0, block.indexOf(">") + 1);
         const href = this.attribute(openingTag, "href");
-        if (!href || !/\/read-hentai\//i.test(href) || !/-chapter-/i.test(href)) continue;
+        if (!href || !/\/read-hentai\//i.test(href) || !/(?:-chapter-|\/oneshot(?:-|\/|$))/i.test(href)) continue;
 
         let path;
         try {
@@ -218,7 +218,7 @@ var _Sources = (() => {
           || this.attribute(tag, "src");
         const image = this.absoluteURL(value);
         if (!image || !/^https?:\/\/cdn\.hentai18\.net\/images\/manga\//i.test(image)) continue;
-        if (!/\/chapter-[^/]+\//i.test(image)) continue;
+        if (!/\/(?:chapter-[^/]+|oneshot)\//i.test(image)) continue;
         if (!pages.includes(image)) pages.push(image);
       }
 
