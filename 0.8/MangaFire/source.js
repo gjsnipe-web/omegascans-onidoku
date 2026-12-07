@@ -148,7 +148,7 @@ var _Sources = (() => {
           titles: [...new Set(titles)], image: poster(data.poster, "large"), desc: synopsis,
           status: statusMap[txt(data.status)] || "UNKNOWN",
           author: names(data.authors), artist: names(data.artists),
-          hentai: true, tags: genres
+          tags: genres
         })
       });
     }
@@ -185,7 +185,7 @@ var _Sources = (() => {
       });
       return App.createChapterDetails({ id: chapterId, mangaId, pages });
     }
-    getMangaShareUrl(mangaId) { return SITE + "/title/" + hidFromId(mangaId); }
+    getMangaShareUrl(mangaId) { return SITE + String(mangaId || ""); }
     async getHomePageSections() { return; }
     async getViewMoreItems() { return App.createPagedResults({ results: [] }); }
   }
