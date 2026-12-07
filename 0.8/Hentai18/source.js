@@ -240,21 +240,103 @@ var _Sources = (() => {
       return SITE + "/read-hentai/" + String(mangaId || "");
     }
 
-    async getHomePageSections() { return; }
+
+    extractHomepageSection(html, wantedTitle) {
+      const headingRegex = /<h([1-6])\\b[^>]*>([\\s\\S]*?)<\\/h\\1>/gi;
+      const headings = [];
+      let match;
+      while ((match = headingRegex.exec(html)) !== null) {
+        headings.push({
+          level: Number(match[1]),
+          title: this.textContent(match[2]).toLowerCase(),
+          start: match.index,
+          end: headingRegex.lastIndex
+        });
+      }
+
+      const target = headings.find((heading) => heading.title === wantedTitle.toLowerCase());
+      if (!target) return "";
+      const next = headings.find((heading) => heading.start > target.start && heading.level <= target.level);
+      return html.slice(target.end, next ? next.start : html.length);
+    }
+
+    extractHomepageItems(sectionHtml) {
+      const itemsBySlug = new Map();
+      const anchorRegex = /<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi;
+      let match;
+
+      while ((match = anchorRegex.exec(sectionHtml)) !== null) {
+        const block = match[0];
+        const openingTag = block.slice(0, block.indexOf(">") + 1);
+        const href = this.attribute(openingTag, "href");
+        if (!href || !/\\/read-hentai\\//i.test(href)) continue;
+
+        const slug = this.slugFromURL(href);
+        if (!slug || /-chapter-/i.test(slug) || /-oneshot(?:-|$)/i.test(slug)) continue;
+
+        const imgTag = (block.match(/<img\\b[^>]*>/i) || [])[0] || "";
+        const rawTitle = this.textContent(block.replace(/<img\\b[^>]*>/gi, " "));
+        const titleFromAlt = this.attribute(imgTag, "alt");
+        const titleFromTitle = this.attribute(openingTag, "title");
+        const candidateTitle = rawTitle || titleFromAlt || titleFromTitle || "";
+        const title = /^(oneshot|read now|details|chapter\\s*\\d+)$/i.test(candidateTitle) ? "" : candidateTitle;
+        const imageValue = this.attribute(imgTag, "data-src")
+          || this.attribute(imgTag, "data-lazy-src")
+          || this.attribute(imgTag, "data-original")
+          || this.attribute(imgTag, "src");
+        const image = this.absoluteURL(imageValue);
+
+        const existing = itemsBySlug.get(slug) || { slug, title: "", image: "" };
+        if (title && (!existing.title || title.length > existing.title.length)) existing.title = title;
+        if (image && !existing.image) existing.image = image;
+        itemsBySlug.set(slug, existing);
+      }
+
+      return Array.from(itemsBySlug.values())
+        .filter((item) => item.title)
+        .map((item) => App.createMangaTile({
+          id: item.slug,
+          title: App.createIconText({ text: item.title }),
+          image: item.image || "",
+          subtitleText: App.createIconText({ text: "" })
+        }));
+    }
+
+    async getHomePageSections(sectionCallback) {
+      const html = await this.request(SITE + "/");
+      const sections = [
+        { id: "popular-hentai", title: "Popular Hentai" },
+        { id: "latest-hentai-updates", title: "Latest Hentai Updates" },
+        { id: "new-hentai-releases", title: "New Hentai Releases" }
+      ];
+
+      for (const section of sections) {
+        const sectionHtml = this.extractHomepageSection(html, section.title);
+        const items = this.extractHomepageItems(sectionHtml);
+        if (!items.length) continue;
+        sectionCallback(App.createHomeSection({
+          id: section.id,
+          title: section.title,
+          type: "singleRowNormal",
+          items,
+          containsMoreItems: false
+        }));
+      }
+    }
     async getViewMoreItems() {
       return App.createPagedResults({ results: [] });
     }
   }
 
   const Hentai18Info = {
-    version: "0.1.1",
+    version: "0.1.2",
     name: "Hentai18 (Onidoku)",
     author: "Custom community source",
     description: "Search and read Hentai18 manga and manhwa using its public HTML pages.",
     contentRating: "ADULT",
     websiteBaseURL: SITE,
     sourceTags: [],
-    intents: 5
+    intents: 7
   };
 
   return { Hentai18, Hentai18Info };
