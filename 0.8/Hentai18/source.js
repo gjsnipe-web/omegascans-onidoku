@@ -177,7 +177,7 @@ var _Sources = (() => {
         const block = match[0];
         const openingTag = block.slice(0, block.indexOf(">") + 1);
         const href = this.attribute(openingTag, "href");
-        if (!href || !/\/read-hentai\//i.test(href) || !/(?:-chapter-|\/oneshot(?:-|\/|$))/i.test(href)) continue;
+        if (!href || !/\/read-hentai\//i.test(href) || !/(?:-chapter-|-oneshot(?:-|\/|$))/i.test(href)) continue;
 
         let path;
         try {
