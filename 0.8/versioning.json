@@ -20,6 +20,12 @@
       "name": "WEBTOON",
       "version": "0.1.0",
       "websiteBaseURL": "https://www.webtoons.com"
+    },
+    {
+      "id": "OrtegaScan",
+      "name": "Ortega Scan",
+      "version": "0.1.0",
+      "websiteBaseURL": "https://ortegascans.fr"
     }
   ]
 }
