@@ -43,10 +43,10 @@ var _Sources = (() => {
       if (i + 1 < bytes.length) output += ALPHABET[(value >>> 6) & 63];
       if (i + 2 < bytes.length) output += ALPHABET[value & 63];
     }
-    return output.replace(/\\+/g, "-").replace(/\\//g, "_");
+    return output.replace(/\+/g, "-").replace(/\//g, "_");
   }
   function apiURL(path, params) {
-    if (!/^\\/(?:titles(?:\\/[a-z0-9]+(?:\\/chapters)?)?|chapters\\/\\d+|top-titles|filter-options)$/i.test(path)) throw new Error("MangaFire: invalid API path");
+    if (!/^\/(?:titles(?:\/[a-z0-9]+(?:\/chapters)?)?|chapters\/\d+|top-titles|filter-options)$/i.test(path)) throw new Error("MangaFire: invalid API path");
     const entries = Object.entries(params || {}).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
     const raw = entries.map(([k, v]) => k + "=" + v).join("&");
     const token = sign(path + (raw ? "?" + raw : ""));
