@@ -6,7 +6,7 @@ var _Sources = (() => {
   const SITE = "https://www.webtoons.com";
   const MOBILE_API = "https://m.webtoons.com";
 
-  class Webtoon {
+  class WEBTOON {
     constructor() {
       this.requestManager = App.createRequestManager({
         requestsPerSecond: 2,
@@ -187,7 +187,7 @@ var _Sources = (() => {
     async getViewMoreItems() { return App.createPagedResults({ results: [] }); }
   }
 
-  const WebtoonInfo = {
+  const WEBTOONInfo = {
     version: "0.1.0",
     name: "WEBTOON (Onidoku)",
     author: "Custom community source",
@@ -198,7 +198,7 @@ var _Sources = (() => {
     intents: 5
   };
 
-  return { Webtoon, WebtoonInfo };
+  return { WEBTOON, WEBTOONInfo };
 })();
 this.Sources = _Sources;
 if (typeof exports === "object" && typeof module !== "undefined") {
