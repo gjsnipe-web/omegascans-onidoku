@@ -1,15 +1,9 @@
 // OmegaScans source for Onidoku / Paperback 0.8
-// Development source based on observed public API responses.
-// API endpoints:
-//   GET https://api.omegascans.org/query?adult=true&query_string=...
-//   GET https://api.omegascans.org/chapter/query?page=1&perPage=10000&series_id=...
-//   GET https://api.omegascans.org/chapter/{seriesSlug}/{chapterSlug}
-
+// Search metadata is embedded in mangaId so details do not depend on a second search.
 "use strict";
 var _Sources = (() => {
   const API = "https://api.omegascans.org";
   const SITE = "https://omegascans.org";
-  const MEDIA = "https://media.omegascans.org";
 
   class OmegaScans {
     constructor() {
@@ -31,15 +25,33 @@ var _Sources = (() => {
       });
     }
 
-    // Store slug and numeric series id together; both are needed by the API.
+    // Keep the series metadata returned by search inside the Paperback manga ID.
+    // This avoids searching again by slug, which is unreliable for some titles.
     encodeId(series) {
-      return `${series.series_slug}::${series.id}`;
+      return encodeURIComponent(JSON.stringify({
+        slug: String(series.series_slug || ""),
+        seriesId: String(series.id || ""),
+        title: String(series.title || series.series_slug || "Unknown title"),
+        thumbnail: String(series.thumbnail || ""),
+        description: String(series.description || ""),
+        status: String(series.status || "Unknown"),
+        adult: !!series.adult
+      }));
     }
 
     decodeId(id) {
-      const parts = String(id).split("::");
-      if (parts.length !== 2) throw new Error("Invalid OmegaScans series ID");
-      return { slug: parts[0], seriesId: parts[1] };
+      const raw = String(id);
+      try {
+        const data = JSON.parse(decodeURIComponent(raw));
+        if (data && data.slug && data.seriesId) return data;
+      } catch (_) {
+        // Support older library entries using the previous "slug::id" format.
+      }
+      const parts = raw.split("::");
+      if (parts.length === 2 && parts[0] && parts[1]) {
+        return { slug: parts[0], seriesId: parts[1] };
+      }
+      throw new Error("Invalid OmegaScans series ID");
     }
 
     async requestJSON(url) {
@@ -74,19 +86,35 @@ var _Sources = (() => {
     }
 
     async getMangaDetails(mangaId) {
-      const { slug } = this.decodeId(mangaId);
-      // The search endpoint is the confirmed way to resolve a slug to its metadata.
-      const matches = await this.search(slug.replace(/-/g, " "));
-      const series = matches.find((item) => item.series_slug === slug);
-      if (!series) throw new Error("OmegaScans series not found in search results");
+      const series = this.decodeId(mangaId);
+
+      // New IDs already contain the complete metadata from search.
+      if (series.title) {
+        return App.createSourceManga({
+          id: mangaId,
+          mangaInfo: App.createMangaInfo({
+            titles: [series.title],
+            image: series.thumbnail || undefined,
+            desc: series.description || "",
+            status: series.status || "Unknown",
+            hentai: !!series.adult,
+            tags: []
+          })
+        });
+      }
+
+      // Backward compatibility for titles saved with the older slug::id format.
+      const matches = await this.search(series.slug.replace(/-/g, " "));
+      const match = matches.find((item) => item.series_slug === series.slug);
+      if (!match) throw new Error("OmegaScans series not found; search for it again to refresh its entry");
       return App.createSourceManga({
         id: mangaId,
         mangaInfo: App.createMangaInfo({
-          titles: [series.title],
-          image: series.thumbnail,
-          desc: series.description || "",
-          status: series.status || "Unknown",
-          hentai: !!series.adult,
+          titles: [match.title],
+          image: match.thumbnail,
+          desc: match.description || "",
+          status: match.status || "Unknown",
+          hentai: !!match.adult,
           tags: []
         })
       });
@@ -129,7 +157,6 @@ var _Sources = (() => {
     }
 
     async getHomePageSections(sectionCallback) {
-      // Search is supported; homepage discovery is intentionally omitted in this first build.
       return;
     }
 
@@ -139,7 +166,7 @@ var _Sources = (() => {
   }
 
   const OmegaScansInfo = {
-    version: "0.1.0",
+    version: "0.1.1",
     name: "OmegaScans (Onidoku)",
     author: "Custom community source",
     description: "Search and read public OmegaScans chapters using its JSON API.",
