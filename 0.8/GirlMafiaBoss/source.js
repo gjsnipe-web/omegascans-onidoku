@@ -94,9 +94,9 @@ var _Sources = (() => {
           titles: [SERIES_TITLE],
           image: COVER,
           desc: "Read the publicly available episodes of this Toocheke webcomic.",
-          status: "Ongoing",
+          status: "Unknown",
           hentai: false,
-          tags: ["Webcomic", "Romance"]
+          tags: ["Webcomic"]
         })
       });
     }
