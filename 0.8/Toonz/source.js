@@ -45,7 +45,7 @@ var _Sources = (() => {
 
     attribute(tag, name) {
       const key = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const match = String(tag || "").match(new RegExp("\\b" + key + "\\s*=\\s*([\\"'])(.*?)\\1", "i"));
+      const match = String(tag || "").match(new RegExp("\\b" + key + "\\s*=\\s*(\"|')(.*?)\\1", "i"));
       return match ? this.decodeHTML(match[2]) : "";
     }
 
