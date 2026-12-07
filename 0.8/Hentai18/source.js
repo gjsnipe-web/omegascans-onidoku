@@ -177,7 +177,7 @@ var _Sources = (() => {
         const block = match[0];
         const openingTag = block.slice(0, block.indexOf(">") + 1);
         const href = this.attribute(openingTag, "href");
-        if (!href || !/\/read-hentai\//i.test(href) || !/(?:-chapter-|-oneshot(?:-|\/|$))/i.test(href)) continue;
+        if (!href || !/\/read-hentai\//i.test(href)) continue;
 
         let path;
         try {
@@ -185,6 +185,9 @@ var _Sources = (() => {
         } catch (_) {
           continue;
         }
+        const chapterSlug = path.split("/").filter(Boolean).pop().toLowerCase();
+        const mangaSlug = slug.toLowerCase();
+        if (!(chapterSlug.startsWith(mangaSlug + "-chapter-") || chapterSlug.startsWith(mangaSlug + "-oneshot"))) continue;
         if (chaptersByPath.has(path)) continue;
 
         const name = this.textContent(block) || "Chapter";
@@ -244,7 +247,7 @@ var _Sources = (() => {
   }
 
   const Hentai18Info = {
-    version: "0.1.0",
+    version: "0.1.1",
     name: "Hentai18 (Onidoku)",
     author: "Custom community source",
     description: "Search and read Hentai18 manga and manhwa using its public HTML pages.",
