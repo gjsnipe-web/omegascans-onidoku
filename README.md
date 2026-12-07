@@ -32,6 +32,7 @@ These sources connect to the websites' publicly accessible endpoints. They are i
 - Website: https://ortegascans.fr
 - Content rating: **Adult**
 - Search: Ortega Scan's public series-search API.
+- Covers: converts the catalogue API's storage path to the public `/api/covers/` image route.
 - Series information and chapter list: series-page Next.js data (`initialData.manga.chapters`).
 - Chapter reader: image URLs extracted from the chapter page HTML.
 

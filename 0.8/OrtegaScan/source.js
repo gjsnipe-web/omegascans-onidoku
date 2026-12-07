@@ -52,6 +52,18 @@ var _Sources = (() => {
       return SITE + (value.charAt(0) === "/" ? "" : "/") + value;
     }
 
+    coverURL(coverImage, slug) {
+      const value = String(coverImage || "");
+      if (!value) return "";
+      // The catalogue API returns storage/covers/<slug>_<hash>.<ext>,
+      // while the public image route is /api/covers/<slug>.<ext>?v=<hash>.
+      const match = value.match(/(?:^|\/)storage\/covers\/(.+)_([a-f0-9]+)\.(webp|jpe?g|png)$/i);
+      if (match) {
+        return SITE + "/api/covers/" + match[1] + "." + match[3] + "?v=" + match[2];
+      }
+      return this.absoluteURL(value);
+    }
+
     encodeId(series) {
       return encodeURIComponent(JSON.stringify({
         id: String(series.id || ""),
@@ -90,7 +102,7 @@ var _Sources = (() => {
       return App.createPartialSourceManga({
         mangaId: this.encodeId(series),
         title: series.title || series.slug || "Unknown title",
-        image: this.absoluteURL(series.coverImage)
+        image: this.coverURL(series.coverImage, series.slug)
       });
     }
 
@@ -231,7 +243,7 @@ var _Sources = (() => {
   }
 
   const OrtegaScanInfo = {
-    version: "0.1.0",
+    version: "0.1.1",
     name: "Ortega Scan (Onidoku)",
     author: "Custom community source",
     description: "Search and read Ortega Scan series using its public catalogue API and Next.js page data.",
