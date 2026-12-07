@@ -186,7 +186,7 @@ var _Sources = (() => {
     }
 
     parseChapterImages(html) {
-      const marker = '\\\"images":[';
+      const marker = '\\\"images\\\":[';
       const start = html.indexOf(marker);
       if (start < 0) throw new Error("Toonz: liste d'images introuvable dans le lecteur.");
       const open = html.indexOf("[", start);
