@@ -32,6 +32,12 @@
       "name": "Hentai18",
       "version": "0.1.4",
       "websiteBaseURL": "https://hentai18.net"
+    },
+    {
+      "id": "GirlMafiaBoss",
+      "name": "Girl Mafia Boss",
+      "version": "0.1.0",
+      "websiteBaseURL": "https://girlxmafiabosscomic.com"
     }
   ]
 }
