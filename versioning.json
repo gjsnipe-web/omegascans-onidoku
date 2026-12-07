@@ -1,0 +1,22 @@
+{
+  "builtWith": {
+    "types": "0.8.7"
+  },
+  "sources": [
+    {
+      "id": "OmegaScans",
+      "name": "OmegaScans",
+      "author": "Community source",
+      "desc": "Search and read available chapters from OmegaScans.",
+      "website": "https://omegascans.org",
+      "version": "0.1.0",
+      "contentRating": "ADULT",
+      "websiteBaseURL": "https://omegascans.org",
+      "tags": [
+        { "text": "Comics" },
+        { "text": "Adult" }
+      ],
+      "intents": 5
+    }
+  ]
+}
