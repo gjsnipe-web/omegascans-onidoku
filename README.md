@@ -36,6 +36,10 @@ These sources connect to the websites' publicly accessible endpoints. They are i
 - Chapter list: OmegaScans' chapter-query API.
 - Chapter reader: image URLs returned by the chapter API.
 
+### WEBTOON
+
+A WEBTOON source package is still present in the repository, but it is **not considered a supported or maintained source**. Its chapter-page results have proved unreliable. It is not recommended for use.
+
 ## Repository structure
 
 The published Paperback 0.8 repository is organised as follows:
@@ -45,7 +49,9 @@ The published Paperback 0.8 repository is organised as follows:
 ├── versioning.json
 ├── Comicland/
 │   └── source.js
-└── OmegaScans/
+├── OmegaScans/
+│   └── source.js
+└── WEBTOON/
     └── source.js
 ```
 
