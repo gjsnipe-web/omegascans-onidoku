@@ -146,14 +146,36 @@ var _Sources = (() => {
 
     async getReaderData(series) {
       const readerURL = CATALOGUE + encodeURIComponent(series.slug) + "/scan/vf/";
+      const knownName = series.workName || series.title;
+
+      // Most catalogue titles are already the exact name expected by Anime-Sama's scan API.
+      // Try that first so the normal chapter-list load needs only one request.
+      if (knownName) {
+        try {
+          const directData = await this.requestJSON(
+            SCAN_API + "?oeuvre=" + encodeURIComponent(knownName)
+          );
+          const directKeys = numericChapterKeys(directData);
+          if (directKeys.length) {
+            return {
+              workName: knownName,
+              data: directData,
+              chapterKeys: directKeys
+            };
+          }
+        } catch (_) {
+          // Fall back to the reader's server-rendered title when the catalogue title is not exact.
+        }
+      }
+
       const html = await this.request(readerURL);
-      const workName = elementById(html, "titreOeuvre") || series.workName || series.title;
+      const workName = elementById(html, "titreOeuvre") || knownName;
       if (!workName) throw new Error("Anime-Sama : nom exact de l'œuvre introuvable dans le lecteur VF.");
 
       const data = await this.requestJSON(SCAN_API + "?oeuvre=" + encodeURIComponent(workName));
       const keys = numericChapterKeys(data);
       if (!keys.length) throw new Error("Anime-Sama : aucun chapitre VF trouvé pour cette œuvre.");
-      return { html: html, workName: workName, data: data, chapterKeys: keys };
+      return { workName: workName, data: data, chapterKeys: keys };
     }
 
     async getSearchResults(query, metadata) {
