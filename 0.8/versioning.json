@@ -62,6 +62,12 @@
       "name": "Blossom Scans [FR]",
       "version": "0.1.4",
       "websiteBaseURL": "https://blossom-scans.com"
+    },
+    {
+      "id": "MangasOrigines",
+      "name": "Mangas Origines [FR]",
+      "version": "0.1.0",
+      "websiteBaseURL": "https://mangas-origines.fr"
     }
   ]
 }
