@@ -50,6 +50,12 @@
       "name": "MangaFire",
       "version": "0.1.1",
       "websiteBaseURL": "https://mangafire.to"
+    },
+    {
+      "id": "Atsumaru",
+      "name": "Atsumaru",
+      "version": "0.1.0",
+      "websiteBaseURL": "https://atsu.moe"
     }
   ]
 }
