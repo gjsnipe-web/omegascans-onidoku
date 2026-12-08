@@ -244,7 +244,7 @@ var _Sources = (() => {
 
     getMangaShareUrl(mangaId) {
       const series = decodeSeries(mangaId);
-      return absolute(series.url || ("/catalogue/" + encodeURIComponent(series.slug) + "/scan/vf/"));
+      return SITE + "/catalogue/" + encodeURIComponent(series.slug) + "/scan/vf/";
     }
 
     async getHomePageSections() { return; }
