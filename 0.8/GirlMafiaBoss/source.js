@@ -71,7 +71,7 @@ var _Sources = (() => {
     tile() {
       return App.createPartialSourceManga({
         mangaId: "girl-mafia-boss",
-        title: SERIES_TITLE,
+        title: SERIES_TITLE + " [EN]",
         image: COVER
       });
     }
@@ -91,7 +91,7 @@ var _Sources = (() => {
       return App.createSourceManga({
         id: mangaId,
         mangaInfo: App.createMangaInfo({
-          titles: [SERIES_TITLE],
+          titles: [SERIES_TITLE + " [EN]"],
           image: COVER,
           desc: "Read the publicly available episodes of this Toocheke webcomic.",
           status: "Unknown",
@@ -214,7 +214,7 @@ var _Sources = (() => {
   }
 
   const GirlMafiaBossInfo = {
-    version: "0.1.1",
+    version: "0.1.2",
     name: "Girl Mafia Boss [EN] (Onidoku)",
     author: "Custom community source",
     description: "Reads public Toocheke comic episodes and their page images.",
