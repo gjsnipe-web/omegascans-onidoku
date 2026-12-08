@@ -26,7 +26,7 @@ var _Sources = (() => {
 
   function attr(tag, name) {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const match = String(tag || "").match(new RegExp("\\b" + escaped + "\\s*=\\s*(['"])([\\s\\S]*?)\\1", "i"));
+    const match = String(tag || "").match(new RegExp("\\b" + escaped + "\\s*=\\s*(['\\x22])([\\s\\S]*?)\\1", "i"));
     return match ? decode(match[2]) : "";
   }
 
@@ -244,7 +244,7 @@ var _Sources = (() => {
 
     getMangaShareUrl(mangaId) {
       const series = decodeSeries(mangaId);
-      return SITE + (series.url || ("/catalogue/" + encodeURIComponent(series.slug) + "/scan/vf/"));
+      return absolute(series.url || ("/catalogue/" + encodeURIComponent(series.slug) + "/scan/vf/"));
     }
 
     async getHomePageSections() { return; }
