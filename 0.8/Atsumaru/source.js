@@ -12,9 +12,21 @@ var _Sources = (() => {
     async request(url){const response=await this.requestManager.schedule(App.createRequest({url,method:"GET"}),1);if(response.status!==200)throw new Error("Atsumaru returned HTTP "+response.status+" for "+url);return response.data;}
     async requestJSON(url){const body=await this.request(url);try{return typeof body==="string"?JSON.parse(body):body;}catch(_){throw new Error("Atsumaru: réponse JSON invalide.");}}
     imageURL(value,pageImage=false){
-      if(!value)return "";let raw=typeof value==="object"?(value.image||value.poster||""):String(value);if(!raw)return "";
-      if(/^https?:\/\//i.test(raw))return pageImage&&raw.indexOf("://cdn.")<0?raw.replace(/^https?:\/\//i,"https://cdn."):raw;
-      if(raw.startsWith("//"))return "https:"+raw;raw=raw.replace(/^\/+/,"").replace(/^static\//,"");return (pageImage?CDN:SITE)+(pageImage?"/":"/static/")+raw;
+      if(!value)return "";
+      let raw=typeof value==="object"?(value.image||value.url||value.src||value.poster||""):String(value);
+      if(!raw)return "";
+      if(/^https?:\/\//i.test(raw)){
+        if(!pageImage)return raw;
+        return raw.replace(/^https?:\/\/(?:www\.)?atsu\.moe\//i,CDN+"/");
+      }
+      if(raw.startsWith("//"))return (pageImage?CDN:"https:")+raw;
+      raw=raw.replace(/^\/+/, "");
+      if(pageImage){
+        if(!raw.startsWith("static/"))raw="static/"+raw;
+        return CDN+"/"+raw;
+      }
+      raw=raw.replace(/^static\//,"");
+      return SITE+"/static/"+raw;
     }
     safeId(value){return String(value||"").trim();}
     parseNames(value){if(!Array.isArray(value))return [];return value.map(item=>typeof item==="string"?item:(item&&item.name?item.name:"")).filter(Boolean);}
