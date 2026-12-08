@@ -6,61 +6,61 @@
     {
       "id": "OmegaScans",
       "name": "OmegaScans [EN]",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "websiteBaseURL": "https://omegascans.org"
     },
     {
       "id": "Comicland",
       "name": "Comicland [EN]",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "websiteBaseURL": "https://comicland.org"
     },
     {
       "id": "WEBTOON",
       "name": "WEBTOON [FR/EN]",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "websiteBaseURL": "https://www.webtoons.com"
     },
     {
       "id": "OrtegaScan",
       "name": "Ortega Scan [FR]",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "websiteBaseURL": "https://ortegascans.fr"
     },
     {
       "id": "Hentai18",
       "name": "Hentai18 [EN]",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "websiteBaseURL": "https://hentai18.net"
     },
     {
       "id": "GirlMafiaBoss",
       "name": "Girl Mafia Boss [EN]",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "websiteBaseURL": "https://girlxmafiabosscomic.com"
     },
     {
       "id": "Toonz",
       "name": "Toonz [EN]",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "websiteBaseURL": "https://toonz.to"
     },
     {
       "id": "MangaFire",
       "name": "MangaFire [MULTI]",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "websiteBaseURL": "https://mangafire.to"
     },
     {
       "id": "Atsumaru",
       "name": "Atsumaru [EN]",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "websiteBaseURL": "https://atsu.moe"
     },
     {
       "id": "BlossomScans",
       "name": "Blossom Scans [FR]",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "websiteBaseURL": "https://blossom-scans.com"
     }
   ]
