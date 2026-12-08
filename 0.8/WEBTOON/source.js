@@ -167,18 +167,32 @@ var _Sources = (() => {
     }
 
     async getChapterDetails(mangaId, chapterId) {
-      const html = await this.request(SITE + "/" + String(chapterId).replace(/^\//, ""));
-      const pages = [];
-      const imageRegex = /<img\b[^>]*(?:data-url|data-src)=["']([^"']+)["'][^>]*>/gi;
-      let match;
-      while ((match = imageRegex.exec(html)) !== null) {
-        const url = this.absoluteURL(match[1]);
-        if (url && !pages.includes(url)) pages.push(url);
+      const viewerURL = new URL(String(chapterId || "").replace(/^\//, ""), SITE);
+      if (viewerURL.origin !== SITE) {
+        throw new Error("WEBTOON chapter URL points to an unexpected host");
       }
-      if (!pages.length) throw new Error("WEBTOON did not return readable page images");
+      const html = await this.request(viewerURL.href);
+      const pages = [];
+      const imageTagRegex = /<img\b[^>]*>/gi;
+      let match;
+      while ((match = imageTagRegex.exec(html)) !== null) {
+        const tag = match[0];
+        const className = (tag.match(/\bclass=["']([^"']*)["']/i) || [])[1] || "";
+        if (!className.split(/\s+/).includes("_images")) continue;
+
+        const rawURL = (tag.match(/\bdata-url=["']([^"']+)["']/i) || [])[1];
+        if (!rawURL) continue;
+
+        const url = this.absoluteURL(rawURL);
+        if (!/^https?:\/\//i.test(url) || pages.includes(url)) continue;
+        pages.push(url);
+      }
+
+      if (!pages.length) {
+        throw new Error("WEBTOON: aucune vraie page trouvée dans #_imageList (img._images[data-url]); la page reçue ne contient peut-être que des images temporaires");
+      }
       return App.createChapterDetails({ id: chapterId, mangaId, pages });
     }
-
     getMangaShareUrl(mangaId) {
       return SITE + "/" + this.mangaPath(mangaId);
     }
@@ -188,7 +202,7 @@ var _Sources = (() => {
   }
 
   const WEBTOONInfo = {
-    version: "0.1.0",
+    version: "0.1.1",
     name: "WEBTOON (Onidoku)",
     author: "Custom community source",
     description: "Search and read WEBTOON Originals and CANVAS in French and English.",
