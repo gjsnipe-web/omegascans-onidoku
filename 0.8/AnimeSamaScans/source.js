@@ -9,8 +9,8 @@ var _Sources = (() => {
 
   function clean(value, preserveTrailingSpace) {
     const result = String(value || "")
-      .replace(/<script\\b[\\s\\S]*?<\\/script>/gi, " ")
-      .replace(/<style\\b[\\s\\S]*?<\\/style>/gi, " ")
+      .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
       .replace(/<[^>]*>/g, " ")
       .replace(/&amp;/g, "&")
       .replace(/&quot;/g, '"')
@@ -18,9 +18,9 @@ var _Sources = (() => {
       .replace(/&nbsp;/g, " ")
       .replace(/&lt;/g, "<")
       .replace(/&gt;/g, ">")
-      .replace(/\\s+/g, " ");
+      .replace(/\s+/g, " ");
     // The reader API and image folders use the exact title, including trailing spaces.
-    return preserveTrailingSpace ? result.replace(/^\\s+/, "") : result.trim();
+    return preserveTrailingSpace ? result.replace(/^\s+/, "") : result.trim();
   }
 
   function attr(tag, name) {
