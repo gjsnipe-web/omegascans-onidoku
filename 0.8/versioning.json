@@ -68,6 +68,12 @@
       "name": "Mangas Origines [FR]",
       "version": "0.1.0",
       "websiteBaseURL": "https://mangas-origines.fr"
+    },
+    {
+      "id": "AnimeSamaScans",
+      "name": "Anime-Sama Scans [VF]",
+      "version": "0.1.0",
+      "websiteBaseURL": "https://anime-sama.to"
     }
   ]
 }
