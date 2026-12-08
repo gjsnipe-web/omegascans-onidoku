@@ -169,7 +169,7 @@ class Comicland {
 
 const ComiclandInfo = {
   version: "0.1.0",
-  name: "Comicland (Onidoku)",
+  name: "Comicland [EN] (Onidoku)",
   author: "Custom community source",
   description: "Search and read Comicland chapters using its JSON API.",
   contentRating: "ADULT",
