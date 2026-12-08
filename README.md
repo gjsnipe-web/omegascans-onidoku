@@ -19,6 +19,14 @@ These sources connect to the websites' publicly accessible endpoints. They are i
 
 ## Sources
 
+### Anime-Sama Scans [VF]
+
+- Website: https://anime-sama.to
+- Scope: manga scans only, with the catalogue search restricted to works tagged **Scans** and **VF**.
+- Search: Anime-Sama's catalogue fragment endpoint, which returns JSON containing the result-card HTML.
+- Chapter list: the scan reader's `get_nb_chap_et_img.php` endpoint.
+- Chapter reader: page URLs built from the chapter image counts returned by that endpoint.
+
 ### Ortega Scan
 
 - Website: https://ortegascans.fr
@@ -56,7 +64,7 @@ This repository contains source definitions; it is not a reader application and 
 
 ## Limitations and reliability
 
-- These are community-made integrations. They are not affiliated with or endorsed by the websites they access.
+- These are community-made integrations. They are not affiliated with or endorsed by the websites they access, and may stop working if a website changes its API or page structure.
 - Website APIs and page structures can change without notice. A source that installs successfully may still have incomplete search results or fail to load some series, chapters, or pages.
 - Search pagination and other advanced features may not be implemented by every source.
 - Sources can only retrieve content made available by the corresponding website and the source's requests. They do not bypass authentication, paywalls, access restrictions, or locked chapters.
