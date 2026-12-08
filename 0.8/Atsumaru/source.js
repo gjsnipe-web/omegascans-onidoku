@@ -10,6 +10,8 @@ var _Sources = (() => {
       }});
     }
     async request(url){const response=await this.requestManager.schedule(App.createRequest({url,method:"GET"}),1);if(response.status!==200)throw new Error("Atsumaru returned HTTP "+response.status+" for "+url);return response.data;}
+    // Onidoku calls this separately when it installs image-host request rules.
+    requestHeaders(url){return {referer:SITE+"/",origin:SITE};}
     async requestJSON(url){const body=await this.request(url);try{return typeof body==="string"?JSON.parse(body):body;}catch(_){throw new Error("Atsumaru: réponse JSON invalide.");}}
     imageURL(value,pageImage=false){
       if(!value)return "";
@@ -76,7 +78,7 @@ var _Sources = (() => {
     async getHomePageSections(){return;}
     async getViewMoreItems(){return App.createPagedResults({results:[]});}
   }
-  const AtsumaruInfo={version: "0.1.6",name:"Atsumaru [EN] (Onidoku)",author:"Custom community source",description:"Search and read manga, manhwa and manhua from Atsumaru.",contentRating:"ADULT",websiteBaseURL:SITE,sourceTags:[],intents:5};
+  const AtsumaruInfo={version: "0.1.7",name:"Atsumaru [EN] (Onidoku)",author:"Custom community source",description:"Search and read manga, manhwa and manhua from Atsumaru.",contentRating:"ADULT",websiteBaseURL:SITE,sourceTags:[],intents:5};
   return {Atsumaru,AtsumaruInfo};
 })();
 this.Sources=_Sources;
