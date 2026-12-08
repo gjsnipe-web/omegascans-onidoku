@@ -39,37 +39,35 @@ var _Sources = (() => {
     return 0;
   }
   function imageURLsFromHTML(html) {
-    // The Next.js reader may serialize image URLs in data attributes or
-    // escaped JSON rather than ordinary <img src="..."> attributes.
+    // Reader URLs can be in ordinary attributes or escaped Next.js payloads.
     const normalized = String(html || "")
-      .replace(/\\\\u002f/gi, "/")
-      .replace(/\\\\\//g, "/")
+      .replace(/\\u002f/gi, "/")
+      .replace(/\\\//g, "/")
       .replace(/&amp;/g, "&");
     const found = [];
     const add = value => {
-      let url = String(value || "").trim().replace(/[\\\\]+$/g, "");
+      let url = String(value || "").trim();
       if (!url) return;
       if (url.startsWith("//")) url = "https:" + url;
       else if (url.startsWith("/")) url = SITE + url;
-      if (!/^https?:\\/\\//i.test(url)) return;
-      if (!/storage\\d*\\.blossom-scans\\.com\\/api\\/uploads\\/chapters\\//i.test(url)) return;
+      if (!/^https?:\/\//i.test(url)) return;
+      if (!/storage\d*\.blossom-scans\.com\/api\/uploads\/chapters\//i.test(url)) return;
       if (!found.includes(url)) found.push(url);
     };
-    const attrs = /<(?:img|source)\\b[^>]*>/gi;
+    const attrs = /<(?:img|source)\b[^>]*>/gi;
     let tag;
     while ((tag = attrs.exec(normalized)) !== null) {
-      const values = tag[0].matchAll(/(?:src|data-src|data-original|data-lazy-src|srcset)=[\"']([^\"']+)[\"']/gi);
+      const values = tag[0].matchAll(/(?:src|data-src|data-original|data-lazy-src|srcset)=["']([^"']+)["']/gi);
       for (const value of values) {
-        const first = String(value[1]).split(",")[0].trim().split(/\\s+/)[0];
+        const first = String(value[1]).split(",")[0].trim().split(/\s+/)[0];
         add(first);
       }
     }
-    const raw = /(?:https?:\\/\\/storage\\d*\\.blossom-scans\\.com|\\/api\\/uploads\\/chapters\\/)\\/api?[^\\"'<>\\s]*|(?:https?:\\/\\/storage\\d*\\.blossom-scans\\.com)?\\/api\\/uploads\\/chapters\\/[^\\"'<>\\s]+/gi;
+    const raw = /(?:https?:\/\/storage\d*\.blossom-scans\.com)?\/api\/uploads\/chapters\/[^"'<>\\\s]+/gi;
     let match;
     while ((match = raw.exec(normalized)) !== null) add(match[0]);
     return found;
-  }
-  class BlossomScans {
+  }  class BlossomScans {
     constructor() {
       this.requestManager = App.createRequestManager({
         requestsPerSecond: 2,
