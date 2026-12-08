@@ -64,7 +64,7 @@ var _Sources = (() => {
     async getHomePageSections(){return;}
     async getViewMoreItems(){return App.createPagedResults({results:[]});}
   }
-  const AtsumaruInfo={version: "0.1.4",name:"Atsumaru [EN] (Onidoku)",author:"Custom community source",description:"Search and read manga, manhwa and manhua from Atsumaru.",contentRating:"ADULT",websiteBaseURL:SITE,sourceTags:[],intents:5};
+  const AtsumaruInfo={version: "0.1.5",name:"Atsumaru [EN] (Onidoku)",author:"Custom community source",description:"Search and read manga, manhwa and manhua from Atsumaru.",contentRating:"ADULT",websiteBaseURL:SITE,sourceTags:[],intents:5};
   return {Atsumaru,AtsumaruInfo};
 })();
 this.Sources=_Sources;
