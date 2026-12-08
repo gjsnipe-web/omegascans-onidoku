@@ -101,7 +101,7 @@ var _Sources = (() => {
     tile(series) {
       return App.createPartialSourceManga({
         mangaId: this.encodeId(series),
-        title: series.title || series.slug || "Unknown title",
+        title: (series.title || series.slug || "Unknown title") + " [FR]",
         image: this.coverURL(series.coverImage, series.slug)
       });
     }
@@ -124,7 +124,7 @@ var _Sources = (() => {
       return App.createSourceManga({
         id: mangaId,
         mangaInfo: App.createMangaInfo({
-          titles: [series.title || series.slug],
+          titles: [(series.title || series.slug) + " [FR]"],
           image: this.coverURL(series.coverImage, series.slug) || undefined,
           desc: series.description || "",
           status: series.status || "Unknown",
@@ -243,7 +243,7 @@ var _Sources = (() => {
   }
 
   const OrtegaScanInfo = {
-    version: "0.1.3",
+    version: "0.1.4",
     name: "Ortega Scan [FR] (Onidoku)",
     author: "Custom community source",
     description: "Search and read Ortega Scan series using its public catalogue API and Next.js page data.",
