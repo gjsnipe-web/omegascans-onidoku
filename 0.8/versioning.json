@@ -74,6 +74,12 @@
       "name": "Anime-Sama Scans [VF]",
       "version": "0.1.0",
       "websiteBaseURL": "https://anime-sama.to"
+    },
+    {
+      "id": "AnimeSamaVF",
+      "name": "Anime-Sama Scans [VF]",
+      "version": "0.1.0",
+      "websiteBaseURL": "https://anime-sama.to"
     }
   ]
 }
