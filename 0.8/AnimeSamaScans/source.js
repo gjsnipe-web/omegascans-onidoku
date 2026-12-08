@@ -105,6 +105,71 @@ var _Sources = (() => {
       .sort((a, b) => Number(a) - Number(b));
   }
 
+  function parseChapterLabels(html, expectedCount) {
+    const scripts = String(html || "").match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
+    const labels = [];
+    let foundCustomList = false;
+
+    for (const script of scripts) {
+      const body = script.replace(/^<script\b[^>]*>/i, "").replace(/<\/script>$/i, "");
+      // Ignore comments so documentation examples do not become chapter entries.
+      const code = body
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/(^|[^:])\/\/.*$/gm, "$1");
+      const calls = code.matchAll(/\b(creerListe|newSPF|newSP|finirListe)\s*\(([^)]*)\)/g);
+      const events = Array.from(calls);
+      if (!events.length) continue;
+
+      const parsed = [];
+      for (const event of events) {
+        const args = event[2].split(",").map(value => value.trim());
+        const numberArg = value => /^\d+(?:\.\d+)?$/.test(value) ? Number(value) : NaN;
+        const stringArg = value => {
+          const match = value.match(/^(['"])([\s\S]*)\1$/);
+          return match ? match[2] : "";
+        };
+
+        if (event[1] === "creerListe") {
+          const start = numberArg(args[0]);
+          const end = numberArg(args[1]);
+          if (Number.isInteger(start) && Number.isInteger(end) && end >= start) {
+            parsed.push({ type: "range", start, end });
+          }
+        } else if (event[1] === "newSP") {
+          const value = Number.isFinite(numberArg(args[0])) ? String(numberArg(args[0])) : stringArg(args[0]);
+          if (value) parsed.push({ type: "special", label: "Chapitre " + value });
+        } else if (event[1] === "newSPF") {
+          const value = stringArg(args[0]);
+          if (value) parsed.push({ type: "special", label: value });
+        } else if (event[1] === "finirListe") {
+          const start = numberArg(args[0]);
+          if (Number.isInteger(start)) parsed.push({ type: "finish", start });
+        }
+      }
+
+      if (!parsed.length) continue;
+      foundCustomList = true;
+      for (const item of parsed) {
+        if (item.type === "range") {
+          for (let n = item.start; n <= item.end; n++) labels.push("Chapitre " + n);
+        } else if (item.type === "special") {
+          labels.push(item.label);
+        } else if (item.type === "finish") {
+          let n = item.start;
+          while (labels.length < expectedCount) labels.push("Chapitre " + n++);
+        }
+      }
+      break;
+    }
+
+    if (!foundCustomList) return null;
+    if (labels.length !== expectedCount) {
+      throw new Error("Anime-Sama : la liste personnalisée des chapitres ne correspond pas au nombre de dossiers d'images (" +
+        labels.length + " libellés pour " + expectedCount + " dossiers).");
+    }
+    return labels;
+  }
+
   class AnimeSamaScans {
     constructor() {
       this.requestManager = App.createRequestManager({
@@ -153,7 +218,16 @@ var _Sources = (() => {
       const data = await this.requestJSON(SCAN_API + "?oeuvre=" + encodeURIComponent(workName));
       const keys = numericChapterKeys(data);
       if (!keys.length) throw new Error("Anime-Sama : aucun chapitre VF trouvé pour cette œuvre.");
-      return { html: html, workName: workName, data: data, chapterKeys: keys };
+
+      // Anime-Sama's custom inline script inserts special labels into the dropdown.
+      // The image API keys remain the real folder numbers; pair them by dropdown position.
+      const chapterLabels = parseChapterLabels(html, keys.length);
+      return {
+        workName: workName,
+        data: data,
+        chapterKeys: keys,
+        chapterLabels: chapterLabels
+      };
     }
 
     async getSearchResults(query, metadata) {
@@ -219,19 +293,23 @@ var _Sources = (() => {
       const series = decodeJSONId(mangaId);
       const reader = await this.getReaderData(series);
       return reader.chapterKeys.map((key, index) => {
-        const number = Number(key);
+        const label = reader.chapterLabels ? reader.chapterLabels[index] : "Chapitre " + key;
+        const chapterMatch = label.match(/^Chapitre\s+(-?\d+(?:\.\d+)?)/i);
+        const number = chapterMatch ? Number(chapterMatch[1]) : index + 1;
         const chapterId = encodeJSONId({
           slug: series.slug,
           workName: reader.workName,
           chapter: key,
-          pageCount: Number(reader.data[key])
+          pageCount: Number(reader.data[key]),
+          displayLabel: label,
+          folderNumber: key
         });
         return App.createChapter({
           id: chapterId,
-          name: "Chapitre " + key,
+          name: label,
           chapNum: Number.isFinite(number) ? number : index + 1,
           langCode: "fr",
-          sortingIndex: Number.isFinite(number) ? number : index + 1
+          sortingIndex: index + 1
         });
       }).sort((a, b) => b.sortingIndex - a.sortingIndex);
     }
@@ -276,7 +354,7 @@ var _Sources = (() => {
   }
 
   const AnimeSamaScansInfo = {
-    version: "0.1.0",
+    version: "0.1.4",
     name: "Anime-Sama Scans [VF] (Onidoku)",
     author: "Custom community source",
     description: "Recherche et lecture des mangas en scans français (VF) sur Anime-Sama.",
