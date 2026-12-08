@@ -214,7 +214,7 @@ var _Sources = (() => {
   }
 
   const GirlMafiaBossInfo = {
-    version: "0.1.0",
+    version: "0.1.1",
     name: "Girl Mafia Boss [EN] (Onidoku)",
     author: "Custom community source",
     description: "Reads public Toocheke comic episodes and their page images.",
