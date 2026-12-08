@@ -73,7 +73,7 @@ var _Sources = (() => {
     tile(path, title, image) {
       return App.createPartialSourceManga({
         mangaId: path,
-        title: this.decodeHTML(title).trim(),
+        title: this.decodeHTML(title).trim() + " [" + (String(path).split("/")[0].toLowerCase() === "fr" ? "FR" : "EN") + "]",
         image: this.absoluteURL(image)
       });
     }
@@ -130,7 +130,7 @@ var _Sources = (() => {
       return App.createSourceManga({
         id: mangaId,
         mangaInfo: App.createMangaInfo({
-          titles: [title || path],
+          titles: [(title || path) + " [" + (path.split("/")[0].toLowerCase() === "fr" ? "FR" : "EN") + "]"],
           image: image || undefined,
           desc: description,
           status: this.decodeHTML(status.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).trim(),
@@ -202,7 +202,7 @@ var _Sources = (() => {
   }
 
   const WEBTOONInfo = {
-    version: "0.1.2",
+    version: "0.1.3",
     name: "WEBTOON [FR/EN] (Onidoku)",
     author: "Custom community source",
     description: "Search and read WEBTOON Originals and CANVAS in French and English.",
