@@ -200,7 +200,7 @@ var _Sources = (() => {
   }
 
   const BlossomScansInfo = {
-    version: "0.1.2",
+    version: "0.1.3",
     name: "Blossom Scans [FR] (Onidoku)",
     author: "Custom community source",
     description: "Recherche, fiches, chapitres et lecture de Blossom Scans.",
