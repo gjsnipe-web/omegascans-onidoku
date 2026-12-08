@@ -133,7 +133,7 @@ var _Sources = (() => {
         const title = item.title || item.slug.replace(/-/g, " ");
         results.push(App.createPartialSourceManga({
           mangaId: item.slug,
-          title,
+          title: title + " [EN]",
           image: item.image || undefined
         }));
       }
@@ -156,7 +156,7 @@ var _Sources = (() => {
       return App.createSourceManga({
         id: mangaId,
         mangaInfo: App.createMangaInfo({
-          titles: [title.replace(/\s*[-|]\s*Hentai18\s*$/i, "").trim()],
+          titles: [title.replace(/\s*[-|]\s*Hentai18\s*$/i, "").trim() + " [EN]"],
           image: image ? this.absoluteURL(image) : undefined,
           desc: description,
           status,
@@ -329,7 +329,7 @@ var _Sources = (() => {
   }
 
   const Hentai18Info = {
-    version: "0.1.5",
+    version: "0.1.6",
     name: "Hentai18 [EN] (Onidoku)",
     author: "Custom community source",
     description: "Search and read Hentai18 manga and manhwa using its public HTML pages.",
