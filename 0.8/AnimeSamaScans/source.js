@@ -249,7 +249,7 @@ var _Sources = (() => {
     }
 
     async getReaderData(series) {
-      const readerURL = series.readerPath || (CATALOGUE + encodeURIComponent(series.slug) + "/scan/vf/");
+      const readerURL = absolute(series.readerPath || (CATALOGUE + encodeURIComponent(series.slug) + "/scan/vf/"));
       const html = await this.request(readerURL);
       const workName = elementById(html, "titreOeuvre") || series.workName || series.title;
       if (!workName) throw new Error("Anime-Sama : nom exact de l'œuvre introuvable dans le lecteur VF.");
@@ -317,7 +317,7 @@ var _Sources = (() => {
 
     async getMangaDetails(mangaId) {
       const series = decodeJSONId(mangaId);
-      const readerURL = series.readerPath || (CATALOGUE + encodeURIComponent(series.slug) + "/scan/vf/");
+      const readerURL = absolute(series.readerPath || (CATALOGUE + encodeURIComponent(series.slug) + "/scan/vf/"));
       const html = await this.request(readerURL);
       const workName = elementById(html, "titreOeuvre") || series.workName || series.title || series.slug;
       const title = workName.trim() || series.displayTitle || series.slug;
@@ -401,7 +401,7 @@ var _Sources = (() => {
 
     getMangaShareUrl(mangaId) {
       const series = decodeJSONId(mangaId);
-      return series.readerPath || (CATALOGUE + encodeURIComponent(series.slug) + "/scan/vf/");
+      return absolute(series.readerPath || (CATALOGUE + encodeURIComponent(series.slug) + "/scan/vf/"));
     }
 
     async getHomePageSections() { return; }
@@ -409,7 +409,7 @@ var _Sources = (() => {
   }
 
   const AnimeSamaScansInfo = {
-    version: "0.1.8",
+    version: "0.1.9",
     name: "Anime-Sama Scans [VF] (Onidoku)",
     author: "Custom community source",
     description: "Recherche et lecture des mangas en scans français (VF) sur Anime-Sama.",
