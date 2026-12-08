@@ -113,7 +113,7 @@ var _Sources = (() => {
         if (!slug) return null;
         return App.createPartialSourceManga({
           mangaId: slug,
-          title: text(item.title) || slug,
+          title: (text(item.title) || slug) + " [FR]",
           image: absolute(item.coverImage || item.cover || item.thumbnail),
           subtitle: text(item.type || item.siteCategory || "Manhwa")
         });
@@ -133,7 +133,7 @@ var _Sources = (() => {
       return App.createSourceManga({
         id: slug,
         mangaInfo: App.createMangaInfo({
-          titles: titles.length ? titles : [slug],
+          titles: (titles.length ? titles : [slug]).map((title, index) => index === 0 ? title + " [FR]" : title),
           image: absolute(data.coverImage || data.cover || data.thumbnail) || undefined,
           desc: text(data.synopsis || data.description),
           author: text(data.author) || undefined,
@@ -200,7 +200,7 @@ var _Sources = (() => {
   }
 
   const BlossomScansInfo = {
-    version: "0.1.3",
+    version: "0.1.4",
     name: "Blossom Scans [FR] (Onidoku)",
     author: "Custom community source",
     description: "Recherche, fiches, chapitres et lecture de Blossom Scans.",
