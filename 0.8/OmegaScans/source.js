@@ -72,7 +72,7 @@ var _Sources = (() => {
     tile(series) {
       return App.createPartialSourceManga({
         mangaId: this.encodeId(series),
-        title: series.title,
+        title: series.title + " [EN]",
         image: series.thumbnail
       });
     }
@@ -93,7 +93,7 @@ var _Sources = (() => {
         return App.createSourceManga({
           id: mangaId,
           mangaInfo: App.createMangaInfo({
-            titles: [series.title],
+            titles: [series.title + " [EN]"],
             image: series.thumbnail || undefined,
             desc: series.description || "",
             status: series.status || "Unknown",
@@ -110,7 +110,7 @@ var _Sources = (() => {
       return App.createSourceManga({
         id: mangaId,
         mangaInfo: App.createMangaInfo({
-          titles: [match.title],
+          titles: [match.title + " [EN]"],
           image: match.thumbnail,
           desc: match.description || "",
           status: match.status || "Unknown",
@@ -166,7 +166,7 @@ var _Sources = (() => {
   }
 
   const OmegaScansInfo = {
-    version: "0.1.2",
+    version: "0.1.3",
     name: "OmegaScans [EN] (Onidoku)",
     author: "Custom community source",
     description: "Search and read public OmegaScans chapters using its JSON API.",
