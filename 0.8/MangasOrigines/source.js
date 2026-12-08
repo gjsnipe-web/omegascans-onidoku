@@ -67,7 +67,7 @@ var _Sources = (() => {
           interceptRequest: async request => {
             request.headers = {
               ...(request.headers || {}),
-              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+              "accept": request.headers?.accept || "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
               "referer": SITE + "/",
               "user-agent": await this.requestManager.getDefaultUserAgent()
             };
@@ -89,8 +89,23 @@ var _Sources = (() => {
     async getSearchResults(query, metadata) {
       const title = String(query && query.title || "").trim();
       if (!title) return App.createPagedResults({ results: [] });
-      const searchURL = SITE + "/wp-admin/admin-ajax.php?action=madara_child_search&term=" + encodeURIComponent(title);
-      const raw = await this.request(searchURL);
+      const searchRequest = App.createRequest({
+        url: SITE + "/wp-admin/admin-ajax.php",
+        method: "POST",
+        headers: {
+          "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+          "accept": "application/json, text/javascript, */*; q=0.01",
+          "x-requested-with": "XMLHttpRequest",
+          "origin": SITE,
+          "referer": SITE + "/"
+        },
+        body: "action=madara_child_search&term=" + encodeURIComponent(title)
+      });
+      const response = await this.requestManager.schedule(searchRequest, 1);
+      if (response.status < 200 || response.status >= 300) {
+        throw new Error("Mangas Origines : réponse HTTP " + response.status);
+      }
+      const raw = String(response.data || "");
       let payload;
       try {
         payload = JSON.parse(raw);
@@ -213,7 +228,7 @@ var _Sources = (() => {
   }
 
   const MangasOriginesInfo = {
-    version: "0.1.1",
+    version: "0.1.2",
     name: "Mangas Origines [FR] (Onidoku)",
     author: "Custom community source",
     description: "Recherche, fiches, chapitres et lecture de Mangas Origines.",
