@@ -81,7 +81,7 @@ class Comicland {
   tile(comic) {
     return App.createPartialSourceManga({
       mangaId: this.encodeId(comic),
-      title: comic.title || comic.name || comic.slug || "Unknown title",
+      title: (comic.title || comic.name || comic.slug || "Unknown title") + " [EN]",
       image: comic.cover_url || comic.cover || comic.thumbnail || ""
     });
   }
@@ -104,7 +104,7 @@ class Comicland {
     return App.createSourceManga({
       id: mangaId,
       mangaInfo: App.createMangaInfo({
-        titles: [detail.title || comic.title || comic.slug],
+        titles: [(detail.title || comic.title || comic.slug) + " [EN]"],
         image: detail.cover_url || comic.cover || undefined,
         desc: detail.description || comic.description || "",
         status: detail.status || "Unknown",
@@ -168,7 +168,7 @@ class Comicland {
 }
 
 const ComiclandInfo = {
-  version: "0.1.1",
+  version: "0.1.2",
   name: "Comicland [EN] (Onidoku)",
   author: "Custom community source",
   description: "Search and read Comicland chapters using its JSON API.",
