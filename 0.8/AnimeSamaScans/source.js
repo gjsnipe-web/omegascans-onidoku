@@ -106,27 +106,26 @@ var _Sources = (() => {
   }
 
   function parseChapterLabels(html, expectedCount) {
-    const scripts = String(html || "").match(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi) || [];
+    const scripts = String(html || "").match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
     const labels = [];
-    let specialCount = 0;
     let foundCustomList = false;
 
     for (const script of scripts) {
-      const body = script.replace(/^<script\\b[^>]*>/i, "").replace(/<\\/script>$/i, "");
+      const body = script.replace(/^<script\b[^>]*>/i, "").replace(/<\/script>$/i, "");
       // Ignore comments so documentation examples do not become chapter entries.
       const code = body
-        .replace(/\\/\\*[\\s\\S]*?\\*\\//g, "")
-        .replace(/(^|[^:])\\/\\/.*$/gm, "$1");
-      const calls = code.matchAll(/\\b(creerListe|newSPF|newSP|finirListe)\\s*\\(([^)]*)\\)/g);
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/(^|[^:])\/\/.*$/gm, "$1");
+      const calls = code.matchAll(/\b(creerListe|newSPF|newSP|finirListe)\s*\(([^)]*)\)/g);
       const events = Array.from(calls);
       if (!events.length) continue;
 
       const parsed = [];
       for (const event of events) {
         const args = event[2].split(",").map(value => value.trim());
-        const numberArg = value => /^\\d+(?:\\.\\d+)?$/.test(value) ? Number(value) : NaN;
+        const numberArg = value => /^\d+(?:\.\d+)?$/.test(value) ? Number(value) : NaN;
         const stringArg = value => {
-          const match = value.match(/^(['"])([\\s\\S]*)\\1$/);
+          const match = value.match(/^(['"])([\s\S]*)\1$/);
           return match ? match[2] : "";
         };
 
@@ -155,20 +154,15 @@ var _Sources = (() => {
           for (let n = item.start; n <= item.end; n++) labels.push("Chapitre " + n);
         } else if (item.type === "special") {
           labels.push(item.label);
-          specialCount++;
         } else if (item.type === "finish") {
           let n = item.start;
-          while (labels.length < expectedCount) {
-            labels.push("Chapitre " + n++);
-          }
+          while (labels.length < expectedCount) labels.push("Chapitre " + n++);
         }
       }
       break;
     }
 
-    if (!foundCustomList) {
-      return null;
-    }
+    if (!foundCustomList) return null;
     if (labels.length !== expectedCount) {
       throw new Error("Anime-Sama : la liste personnalisée des chapitres ne correspond pas au nombre de dossiers d'images (" +
         labels.length + " libellés pour " + expectedCount + " dossiers).");
