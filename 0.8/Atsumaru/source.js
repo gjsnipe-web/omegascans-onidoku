@@ -55,16 +55,28 @@ var _Sources = (() => {
       return rows.map((c,i)=>{const n=Number(c.number);return App.createChapter({id:this.safeId(c.id),name:String(c.title||"").trim(),chapNum:Number.isFinite(n)?n:i+1,langCode:"en",sortingIndex:Number.isFinite(n)?n:i+1,time:c.createdAt?new Date(c.createdAt):undefined});}).sort((a,b)=>b.sortingIndex-a.sortingIndex);
     }
     async getChapterDetails(mangaId,chapterId){
-      const id=this.safeId(mangaId),chapter=this.safeId(chapterId),data=await this.requestJSON(SITE+"/api/read/chapter?mangaId="+encodeURIComponent(id)+"&chapterId="+encodeURIComponent(chapter));
-      const rows=data&&data.readChapter&&Array.isArray(data.readChapter.pages)?data.readChapter.pages.slice():[];rows.sort((a,b)=>Number(a.number||0)-Number(b.number||0));
-      const pages=rows.map(p=>this.imageURL(p.image,true)).filter(Boolean);if(!pages.length)throw new Error("Atsumaru: aucune page trouvée pour ce chapitre.");
+      const id=this.safeId(mangaId),chapter=this.safeId(chapterId);
+      const readURL=SITE+"/api/read/chapter?mangaId="+encodeURIComponent(id)+"&chapterId="+encodeURIComponent(chapter);
+      let data=await this.requestJSON(readURL);
+      let rows=data&&data.readChapter&&Array.isArray(data.readChapter.pages)?data.readChapter.pages.slice():[];
+      // Atsumaru can return a single promo placeholder instead of the real chapter.
+      // The official Android client requests this endpoint before retrying the reader.
+      if(rows.length===1&&String(rows[0].image||"").startsWith("/static/promo/")){
+        await this.requestManager.schedule(App.createRequest({url:SITE+"/api/android/download",method:"HEAD",headers:{"cache-control":"no-cache"}}),1);
+        data=await this.requestJSON(readURL);
+        rows=data&&data.readChapter&&Array.isArray(data.readChapter.pages)?data.readChapter.pages.slice():[];
+      }
+      rows.sort((a,b)=>Number(a.number||0)-Number(b.number||0));
+      const pages=rows.map(p=>this.imageURL(p.image,true)).filter(Boolean);
+      if(!pages.length)throw new Error("Atsumaru: aucune page trouvée pour ce chapitre.");
+      if(pages.length===1&&/\/static\/promo\//i.test(pages[0]))throw new Error("Atsumaru: le serveur renvoie une page promotionnelle au lieu du chapitre. Réessaie plus tard.");
       return App.createChapterDetails({id:chapter,mangaId:id,pages});
     }
     getMangaShareUrl(mangaId){return SITE+"/manga/"+encodeURIComponent(this.safeId(mangaId));}
     async getHomePageSections(){return;}
     async getViewMoreItems(){return App.createPagedResults({results:[]});}
   }
-  const AtsumaruInfo={version: "0.1.5",name:"Atsumaru [EN] (Onidoku)",author:"Custom community source",description:"Search and read manga, manhwa and manhua from Atsumaru.",contentRating:"ADULT",websiteBaseURL:SITE,sourceTags:[],intents:5};
+  const AtsumaruInfo={version: "0.1.6",name:"Atsumaru [EN] (Onidoku)",author:"Custom community source",description:"Search and read manga, manhwa and manhua from Atsumaru.",contentRating:"ADULT",websiteBaseURL:SITE,sourceTags:[],intents:5};
   return {Atsumaru,AtsumaruInfo};
 })();
 this.Sources=_Sources;
