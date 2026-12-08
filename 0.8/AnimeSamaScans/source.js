@@ -61,7 +61,8 @@ var _Sources = (() => {
     for (let i = 0; i < starts.length; i++) {
       const block = source.slice(starts[i], starts[i + 1] || source.length);
       // Keep only actual scan works with an explicit French-language badge.
-      if (!/as-badge-scan/i.test(block)) continue;
+      // Anime-Sama may label French scan works as Scan or Webtoon.
+      if (!/as-badge-(?:scan|webtoon)/i.test(block)) continue;
       if (!/(?:alt|title)=[\"']VF[\"']/i.test(block)) continue;
 
       const opening = (block.match(/<div\b[^>]*class=[\"'][^\"']*\bas-carte-oeuvre\b[^\"']*[\"'][^>]*>/i) || [])[0] || "";
@@ -354,7 +355,7 @@ var _Sources = (() => {
   }
 
   const AnimeSamaScansInfo = {
-    version: "0.1.4",
+    version: "0.1.5",
     name: "Anime-Sama Scans [VF] (Onidoku)",
     author: "Custom community source",
     description: "Recherche et lecture des mangas en scans français (VF) sur Anime-Sama.",
