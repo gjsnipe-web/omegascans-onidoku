@@ -244,7 +244,7 @@ var _Sources = (() => {
 
   const OrtegaScanInfo = {
     version: "0.1.2",
-    name: "Ortega Scan (Onidoku)",
+    name: "Ortega Scan [FR] (Onidoku)",
     author: "Custom community source",
     description: "Search and read Ortega Scan series using its public catalogue API and Next.js page data.",
     contentRating: "ADULT",
