@@ -28,7 +28,7 @@ var _Sources = (() => {
     // the normalized path plus the URL-encoded, sorted query string.
     // MangaFire signs encodeURIComponent(path + raw sorted query), not raw UTF-8 bytes.
     const encoded = encodeURIComponent(pathAndQuery);
-    const bytes = [];
+    let bytes = [];
     for (let i = 0; i < encoded.length; i++) {
       if (encoded[i] === "%") {
         bytes.push(parseInt(encoded.slice(i + 1, i + 3), 16));
@@ -202,7 +202,7 @@ var _Sources = (() => {
     async getViewMoreItems() { return App.createPagedResults({ results: [] }); }
   }
   const MangaFireInfo = {
-    version: "0.1.4", name: "MangaFire [MULTI] (Onidoku)", author: "Custom community source",
+    version: "0.1.5", name: "MangaFire [MULTI] (Onidoku)", author: "Custom community source",
     description: "Recherche et lecture MangaFire via son API publique signée.",
     contentRating: "ADULT", websiteBaseURL: SITE, sourceTags: [], intents: 5
   };
