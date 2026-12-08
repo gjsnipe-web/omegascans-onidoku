@@ -23,7 +23,7 @@ var _Sources = (() => {
   }
 
   function attr(tag, name) {
-    const match = String(tag || "").match(new RegExp(name + "=[\\\"']([^\\\"']*)[\\\"']", "i"));
+    const match = String(tag || "").match(new RegExp(name + "=[\\"']([^\\"']*)[\\"']", "i"));
     return match ? match[1].replace(/&amp;/g, "&") : "";
   }
 
@@ -36,7 +36,7 @@ var _Sources = (() => {
   }
 
   function elementById(html, id) {
-    const re = new RegExp("<([a-z0-9]+)\\b[^>]*\\bid=[\\\"']" + id + "[\\\"'][^>]*>([\\s\\S]*?)<\\/\\1>", "i");
+    const re = new RegExp("<([a-z0-9]+)\b[^>]*\bid=[\\"']" + id + "[\\"'][^>]*>([\s\S]*?)<\/\1>", "i");
     const match = String(html || "").match(re);
     return match ? clean(match[2]) : "";
   }
@@ -108,12 +108,12 @@ var _Sources = (() => {
   // Anime-Sama's reader labels chapters by option text, while image folders
   // are selected by option position + 1. Keep this mapping separate.
   function chapterLabelsByFolder(html) {
-    const select = String(html || "").match(/<select\\b[^>]*\\bid=["']selectChapitres["'][^>]*>([\\s\\S]*?)<\\/select>/i);
+    const select = String(html || "").match(/<select\b[^>]*\bid=["']selectChapitres["'][^>]*>([\s\S]*?)<\/select>/i);
     if (!select) return {};
-    const options = select[1].match(/<option\\b[^>]*>[\\s\\S]*?<\\/option>/gi) || [];
+    const options = select[1].match(/<option\b[^>]*>[\s\S]*?<\/option>/gi) || [];
     const labels = {};
     options.forEach((option, index) => {
-      const label = clean(option.replace(/^<option\\b[^>]*>/i, "").replace(/<\\/option>$/i, ""));
+      const label = clean(option.replace(/^<option\b[^>]*>/i, "").replace(/<\/option>$/i, ""));
       if (label) labels[String(index + 1)] = label;
     });
     return labels;
@@ -240,7 +240,7 @@ var _Sources = (() => {
       return reader.chapterKeys.map((key, index) => {
         const number = Number(key);
         const chapterLabel = reader.chapterLabels[key] || ("Chapitre " + key);
-        const displayedNumber = Number((chapterLabel.match(/\\d+(?:\\.\\d+)?/) || [])[0]);
+        const displayedNumber = Number((chapterLabel.match(/\d+(?:\.\d+)?/) || [])[0]);
         const chapterId = encodeJSONId({
           slug: series.slug,
           workName: reader.workName,
