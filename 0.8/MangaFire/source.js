@@ -97,7 +97,7 @@ var _Sources = (() => {
     const item = obj(value, "catalogue item");
     const mangaId = new URL(abs(item.url)).pathname;
     hidFromId(mangaId);
-    return App.createPartialSourceManga({ mangaId, title: txt(item.title) || "Sans titre", image: poster(item.poster, "medium") });
+    return App.createPartialSourceManga({ mangaId, title: (txt(item.title) || "Sans titre") + " [EN]", image: poster(item.poster, "medium") });
   }
   class MangaFire {
     constructor() {
@@ -145,7 +145,7 @@ var _Sources = (() => {
       return App.createSourceManga({
         id: mangaId,
         mangaInfo: App.createMangaInfo({
-          titles: [...new Set(titles)], image: poster(data.poster, "large"), desc: synopsis,
+          titles: [...new Set(titles)].map((title, index) => index === 0 ? title + " [EN]" : title), image: poster(data.poster, "large"), desc: synopsis,
           status: statusMap[txt(data.status)] || "UNKNOWN",
           author: names(data.authors), artist: names(data.artists),
           tags: genres
@@ -192,7 +192,7 @@ var _Sources = (() => {
     async getViewMoreItems() { return App.createPagedResults({ results: [] }); }
   }
   const MangaFireInfo = {
-    version: "0.1.2", name: "MangaFire [MULTI] (Onidoku)", author: "Custom community source",
+    version: "0.1.3", name: "MangaFire [MULTI] (Onidoku)", author: "Custom community source",
     description: "Recherche et lecture MangaFire via son API publique signée.",
     contentRating: "ADULT", websiteBaseURL: SITE, sourceTags: [], intents: 5
   };
