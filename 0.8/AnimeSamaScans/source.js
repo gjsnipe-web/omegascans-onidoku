@@ -7,10 +7,10 @@ var _Sources = (() => {
   const SEARCH = SITE + "/catalogue/fragment.php";
   const SCAN_API = SITE + "/s2/scans/get_nb_chap_et_img.php";
 
-  function clean(value) {
-    return String(value || "")
-      .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
-      .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+  function clean(value, preserveTrailingSpace) {
+    const result = String(value || "")
+      .replace(/<script\\b[\\s\\S]*?<\\/script>/gi, " ")
+      .replace(/<style\\b[\\s\\S]*?<\\/style>/gi, " ")
       .replace(/<[^>]*>/g, " ")
       .replace(/&amp;/g, "&")
       .replace(/&quot;/g, '"')
@@ -18,8 +18,9 @@ var _Sources = (() => {
       .replace(/&nbsp;/g, " ")
       .replace(/&lt;/g, "<")
       .replace(/&gt;/g, ">")
-      .replace(/\s+/g, " ")
-      .trim();
+      .replace(/\\s+/g, " ");
+    // The reader API and image folders use the exact title, including trailing spaces.
+    return preserveTrailingSpace ? result.replace(/^\\s+/, "") : result.trim();
   }
 
   function attr(tag, name) {
@@ -38,7 +39,7 @@ var _Sources = (() => {
   function elementById(html, id) {
     const re = new RegExp("<([a-z0-9]+)\\b[^>]*\\bid=[\\\"']" + id + "[\\\"'][^>]*>([\\s\\S]*?)<\\/\\1>", "i");
     const match = String(html || "").match(re);
-    return match ? clean(match[2]) : "";
+    return match ? clean(match[2], true) : "";
   }
 
   function metaContent(html, property) {
@@ -355,7 +356,7 @@ var _Sources = (() => {
   }
 
   const AnimeSamaScansInfo = {
-    version: "0.1.5",
+    version: "0.1.6",
     name: "Anime-Sama Scans [VF] (Onidoku)",
     author: "Custom community source",
     description: "Recherche et lecture des mangas en scans français (VF) sur Anime-Sama.",
