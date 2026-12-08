@@ -22,7 +22,7 @@ var _Sources = (() => {
       const page=metadata&&Number(metadata.page)>0?Number(metadata.page):1,title=String((query&&query.title)||"").trim();
       const params=["q="+encodeURIComponent(title||"*"),"query_by="+encodeURIComponent("title,englishTitle,otherNames,authors"),"query_by_weights="+encodeURIComponent("4,3,2,1"),"num_typos="+encodeURIComponent("4,3,2,1"),"include_fields="+encodeURIComponent("id,title,englishTitle,poster,posterSmall,posterMedium,type"),"page="+page,"per_page="+PAGE_SIZE].join("&");
       const data=await this.requestJSON(SITE+"/collections/manga/documents/search?"+params),hits=Array.isArray(data.hits)?data.hits:[];
-      const results=hits.map(hit=>{const m=hit.document||{};return App.createPartialSourceManga({mangaId:this.safeId(m.id),title:m.title||m.englishTitle||"Sans titre",image:this.imageURL(m.posterMedium||m.posterSmall||m.poster),subtitle:m.type||undefined});}).filter(item=>item.mangaId);
+      const results=hits.map(hit=>{const m=hit.document||{};return App.createPartialSourceManga({mangaId:this.safeId(m.id),title:(m.title||m.englishTitle||"Sans titre")+" [EN]",image:this.imageURL(m.posterMedium||m.posterSmall||m.poster),subtitle:m.type||undefined});}).filter(item=>item.mangaId);
       return App.createPagedResults({results,metadata:page*PAGE_SIZE<Number(data.found||0)&&results.length?{page:page+1}:undefined});
     }
     async getMangaDetails(mangaId){
@@ -30,7 +30,7 @@ var _Sources = (() => {
       if(!m)throw new Error("Atsumaru: manga introuvable ("+id+").");
       const titles=[m.title,m.englishTitle,...(Array.isArray(m.otherNames)?m.otherNames:[])].filter(t=>typeof t==="string"&&t.trim()).filter((t,i,a)=>a.indexOf(t)===i);
       const status=String(m.status||"Unknown").toLowerCase(),normalized=status.includes("ongoing")?"ONGOING":status.includes("complet")?"COMPLETED":status.includes("hiatus")?"HIATUS":status.includes("cancel")||status.includes("dropped")?"ABANDONED":"UNKNOWN";
-      return App.createSourceManga({id,mangaInfo:App.createMangaInfo({titles:titles.length?titles:[id],image:this.imageURL(m.poster||m.image)||undefined,author:this.parseNames(m.authors).join(", ")||undefined,desc:String(m.synopsis||""),status:normalized,hentai:false,tags:[...this.parseNames(m.genres),...this.parseNames(m.tags)]})});
+      return App.createSourceManga({id,mangaInfo:App.createMangaInfo({titles:(titles.length?titles:[id]).map((title,index)=>index===0?title+" [EN]":title),image:this.imageURL(m.poster||m.image)||undefined,author:this.parseNames(m.authors).join(", ")||undefined,desc:String(m.synopsis||""),status:normalized,hentai:false,tags:[...this.parseNames(m.genres),...this.parseNames(m.tags)]})});
     }
     async getChapters(mangaId){
       const id=this.safeId(mangaId),data=await this.requestJSON(SITE+"/api/manga/allChapters?mangaId="+encodeURIComponent(id)),rows=Array.isArray(data.chapters)?data.chapters:[];
@@ -47,7 +47,7 @@ var _Sources = (() => {
     async getHomePageSections(){return;}
     async getViewMoreItems(){return App.createPagedResults({results:[]});}
   }
-  const AtsumaruInfo={version:"0.1.1",name:"Atsumaru [EN] (Onidoku)",author:"Custom community source",description:"Search and read manga, manhwa and manhua from Atsumaru.",contentRating:"ADULT",websiteBaseURL:SITE,sourceTags:[],intents:5};
+  const AtsumaruInfo={version: "0.1.2",name:"Atsumaru [EN] (Onidoku)",author:"Custom community source",description:"Search and read manga, manhwa and manhua from Atsumaru.",contentRating:"ADULT",websiteBaseURL:SITE,sourceTags:[],intents:5};
   return {Atsumaru,AtsumaruInfo};
 })();
 this.Sources=_Sources;
