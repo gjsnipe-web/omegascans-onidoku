@@ -330,7 +330,7 @@ var _Sources = (() => {
 
   const Hentai18Info = {
     version: "0.1.4",
-    name: "Hentai18 (Onidoku)",
+    name: "Hentai18 [EN] (Onidoku)",
     author: "Custom community source",
     description: "Search and read Hentai18 manga and manhwa using its public HTML pages.",
     contentRating: "ADULT",
