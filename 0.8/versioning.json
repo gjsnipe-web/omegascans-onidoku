@@ -56,6 +56,12 @@
       "name": "Atsumaru",
       "version": "0.1.0",
       "websiteBaseURL": "https://atsu.moe"
+    },
+    {
+      "id": "BlossomScans",
+      "name": "Blossom Scans",
+      "version": "0.1.0",
+      "websiteBaseURL": "https://blossom-scans.com"
     }
   ]
 }
