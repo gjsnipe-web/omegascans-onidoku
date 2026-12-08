@@ -167,7 +167,7 @@ var _Sources = (() => {
 
   const OmegaScansInfo = {
     version: "0.1.1",
-    name: "OmegaScans (Onidoku)",
+    name: "OmegaScans [EN] (Onidoku)",
     author: "Custom community source",
     description: "Search and read public OmegaScans chapters using its JSON API.",
     contentRating: "ADULT",
