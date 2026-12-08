@@ -19,7 +19,6 @@ These sources connect to the websites' publicly accessible endpoints. They are i
 
 ## Sources
 
-
 ### Ortega Scan
 
 - Website: https://ortegascans.fr
@@ -43,30 +42,9 @@ These sources connect to the websites' publicly accessible endpoints. They are i
 - Chapter list: OmegaScans' chapter-query API.
 - Chapter reader: image URLs returned by the chapter API.
 
-
-
 ## Repository structure
 
-The published Paperback 0.8 repository is organised as follows:
-
-```text
-0.8/
-├── versioning.json
-├── Comicland/
-│   └── source.js
-├── GirlMafiaBoss/
-│   └── source.js
-├── Hentai18/
-│   └── source.js
-├── OmegaScans/
-│   └── source.js
-├── OrtegaScan/
-│   └── source.js
-└── WEBTOON/
-    └── source.js
-```
-
-Each source has its own directory and `source.js` file. The `versioning.json` file registers the sources and their versions for Onidoku.
+The published Paperback 0.8 repository contains one directory per source, with a `source.js` file in each directory. The `versioning.json` file registers the available sources and their versions for Onidoku.
 
 ## Compatibility
 
