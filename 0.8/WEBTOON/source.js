@@ -202,7 +202,7 @@ var _Sources = (() => {
   }
 
   const WEBTOONInfo = {
-    version: "0.1.1",
+    version: "0.1.2",
     name: "WEBTOON [FR/EN] (Onidoku)",
     author: "Custom community source",
     description: "Search and read WEBTOON Originals and CANVAS in French and English.",
