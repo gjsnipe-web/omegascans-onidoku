@@ -105,6 +105,20 @@ var _Sources = (() => {
       .sort((a, b) => Number(a) - Number(b));
   }
 
+  // Anime-Sama's reader labels chapters by option text, while image folders
+  // are selected by option position + 1. Keep this mapping separate.
+  function chapterLabelsByFolder(html) {
+    const select = String(html || "").match(/<select\\b[^>]*\\bid=["']selectChapitres["'][^>]*>([\\s\\S]*?)<\\/select>/i);
+    if (!select) return {};
+    const options = select[1].match(/<option\\b[^>]*>[\\s\\S]*?<\\/option>/gi) || [];
+    const labels = {};
+    options.forEach((option, index) => {
+      const label = clean(option.replace(/^<option\\b[^>]*>/i, "").replace(/<\\/option>$/i, ""));
+      if (label) labels[String(index + 1)] = label;
+    });
+    return labels;
+  }
+
   class AnimeSamaScans {
     constructor() {
       this.requestManager = App.createRequestManager({
@@ -146,36 +160,19 @@ var _Sources = (() => {
 
     async getReaderData(series) {
       const readerURL = CATALOGUE + encodeURIComponent(series.slug) + "/scan/vf/";
-      const knownName = series.workName || series.title;
-
-      // Most catalogue titles are already the exact name expected by Anime-Sama's scan API.
-      // Try that first so the normal chapter-list load needs only one request.
-      if (knownName) {
-        try {
-          const directData = await this.requestJSON(
-            SCAN_API + "?oeuvre=" + encodeURIComponent(knownName)
-          );
-          const directKeys = numericChapterKeys(directData);
-          if (directKeys.length) {
-            return {
-              workName: knownName,
-              data: directData,
-              chapterKeys: directKeys
-            };
-          }
-        } catch (_) {
-          // Fall back to the reader's server-rendered title when the catalogue title is not exact.
-        }
-      }
-
       const html = await this.request(readerURL);
-      const workName = elementById(html, "titreOeuvre") || knownName;
+      const workName = elementById(html, "titreOeuvre") || series.workName || series.title;
       if (!workName) throw new Error("Anime-Sama : nom exact de l'œuvre introuvable dans le lecteur VF.");
 
       const data = await this.requestJSON(SCAN_API + "?oeuvre=" + encodeURIComponent(workName));
       const keys = numericChapterKeys(data);
       if (!keys.length) throw new Error("Anime-Sama : aucun chapitre VF trouvé pour cette œuvre.");
-      return { workName: workName, data: data, chapterKeys: keys };
+      return {
+        workName: workName,
+        data: data,
+        chapterKeys: keys,
+        chapterLabels: chapterLabelsByFolder(html)
+      };
     }
 
     async getSearchResults(query, metadata) {
@@ -242,6 +239,8 @@ var _Sources = (() => {
       const reader = await this.getReaderData(series);
       return reader.chapterKeys.map((key, index) => {
         const number = Number(key);
+        const chapterLabel = reader.chapterLabels[key] || ("Chapitre " + key);
+        const displayedNumber = Number((chapterLabel.match(/\\d+(?:\\.\\d+)?/) || [])[0]);
         const chapterId = encodeJSONId({
           slug: series.slug,
           workName: reader.workName,
@@ -250,10 +249,10 @@ var _Sources = (() => {
         });
         return App.createChapter({
           id: chapterId,
-          name: "Chapitre " + key,
-          chapNum: Number.isFinite(number) ? number : index + 1,
+          name: chapterLabel,
+          chapNum: Number.isFinite(displayedNumber) ? displayedNumber : (Number.isFinite(number) ? number : index + 1),
           langCode: "fr",
-          sortingIndex: Number.isFinite(number) ? number : index + 1
+          sortingIndex: Number.isFinite(displayedNumber) ? displayedNumber : (Number.isFinite(number) ? number : index + 1)
         });
       }).sort((a, b) => b.sortingIndex - a.sortingIndex);
     }
@@ -298,7 +297,7 @@ var _Sources = (() => {
   }
 
   const AnimeSamaScansInfo = {
-    version: "0.1.1",
+    version: "0.1.2",
     name: "Anime-Sama Scans [VF] (Onidoku)",
     author: "Custom community source",
     description: "Recherche et lecture des mangas en scans français (VF) sur Anime-Sama.",
