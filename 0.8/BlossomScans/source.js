@@ -4,7 +4,6 @@
 var _Sources = (() => {
   const SITE = "https://blossom-scans.com";
   const STORAGE = "https://storage1.blossom-scans.com";
-  const SERIES = "Revenge of the Iron-Blooded Sword Hound";
 
   function text(value) {
     return typeof value === "string"
@@ -127,7 +126,6 @@ var _Sources = (() => {
           status: status(data.status),
           hentai: !!data.adultContent,
           tags: genres,
-          totalPages: chapters.length || undefined
         })
       });
     }
@@ -141,7 +139,6 @@ var _Sources = (() => {
       return rows.map(ch => {
         const number = chapterNumber(ch);
         const chapterId = text(ch.chapterId) || String(number || ch.id || "");
-        const season = Number(ch.season || 1);
         return App.createChapter({
           id: chapterId,
           name: text(ch.title) || "Chapitre " + (number || chapterId),
