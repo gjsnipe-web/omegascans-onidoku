@@ -99,7 +99,7 @@ var _Sources = (() => {
           "origin": SITE,
           "referer": SITE + "/"
         },
-        body: "action=madara_child_search&term=" + encodeURIComponent(title)
+        data: "action=madara_child_search&term=" + encodeURIComponent(title)
       });
       const response = await this.requestManager.schedule(searchRequest, 1);
       if (response.status < 200 || response.status >= 300) {
@@ -228,7 +228,7 @@ var _Sources = (() => {
   }
 
   const MangasOriginesInfo = {
-    version: "0.1.2",
+    version: "0.1.3",
     name: "Mangas Origines [FR] (Onidoku)",
     author: "Custom community source",
     description: "Recherche, fiches, chapitres et lecture de Mangas Origines.",
