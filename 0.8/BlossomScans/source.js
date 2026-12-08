@@ -39,19 +39,36 @@ var _Sources = (() => {
     return 0;
   }
   function imageURLsFromHTML(html) {
+    // The Next.js reader may serialize image URLs in data attributes or
+    // escaped JSON rather than ordinary <img src="..."> attributes.
+    const normalized = String(html || "")
+      .replace(/\\\\u002f/gi, "/")
+      .replace(/\\\\\//g, "/")
+      .replace(/&amp;/g, "&");
     const found = [];
-    const re = /<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi;
-    let match;
-    while ((match = re.exec(html)) !== null) {
-      const url = absolute(match[1].replace(/&amp;/g, "&"));
-      if (/storage\d*\.blossom-scans\.com\/api\/uploads\/chapters\//i.test(url) ||
-          /\/api\/uploads\/chapters\//i.test(url)) {
-        if (!found.includes(url)) found.push(url);
+    const add = value => {
+      let url = String(value || "").trim().replace(/[\\\\]+$/g, "");
+      if (!url) return;
+      if (url.startsWith("//")) url = "https:" + url;
+      else if (url.startsWith("/")) url = SITE + url;
+      if (!/^https?:\\/\\//i.test(url)) return;
+      if (!/storage\\d*\\.blossom-scans\\.com\\/api\\/uploads\\/chapters\\//i.test(url)) return;
+      if (!found.includes(url)) found.push(url);
+    };
+    const attrs = /<(?:img|source)\\b[^>]*>/gi;
+    let tag;
+    while ((tag = attrs.exec(normalized)) !== null) {
+      const values = tag[0].matchAll(/(?:src|data-src|data-original|data-lazy-src|srcset)=[\"']([^\"']+)[\"']/gi);
+      for (const value of values) {
+        const first = String(value[1]).split(",")[0].trim().split(/\\s+/)[0];
+        add(first);
       }
     }
+    const raw = /(?:https?:\\/\\/storage\\d*\\.blossom-scans\\.com|\\/api\\/uploads\\/chapters\\/)\\/api?[^\\"'<>\\s]*|(?:https?:\\/\\/storage\\d*\\.blossom-scans\\.com)?\\/api\\/uploads\\/chapters\\/[^\\"'<>\\s]+/gi;
+    let match;
+    while ((match = raw.exec(normalized)) !== null) add(match[0]);
     return found;
   }
-
   class BlossomScans {
     constructor() {
       this.requestManager = App.createRequestManager({
@@ -185,7 +202,7 @@ var _Sources = (() => {
   }
 
   const BlossomScansInfo = {
-    version: "0.1.1",
+    version: "0.1.2",
     name: "Blossom Scans",
     author: "Custom community source",
     description: "Recherche, fiches, chapitres et lecture de Blossom Scans.",
