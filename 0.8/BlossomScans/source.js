@@ -163,8 +163,11 @@ var _Sources = (() => {
       if (!pages.length) {
         const count = pageCountFromHTML(html);
         if (count > 0 && count <= 300) {
+          // Blossom Scans uses both JPG and WebP depending on the chapter.
+          // Prefer the extension actually referenced by the reader HTML.
+          const extension = /\\.webp(?:[?"'\\s]|$)/i.test(html) ? "webp" : "jpg";
           pages = Array.from({ length: count }, (_, i) =>
-            STORAGE + "/api/uploads/chapters/" + slug + "/" + chapter + "/" + String(i + 1).padStart(3, "0") + ".jpg?v=s1"
+            STORAGE + "/api/uploads/chapters/" + slug + "/" + chapter + "/" + String(i + 1).padStart(3, "0") + "." + extension + "?v=s1"
           );
         }
       }
@@ -182,7 +185,7 @@ var _Sources = (() => {
   }
 
   const BlossomScansInfo = {
-    version: "0.1.0",
+    version: "0.1.1",
     name: "Blossom Scans",
     author: "Custom community source",
     description: "Recherche, fiches, chapitres et lecture de Blossom Scans.",
