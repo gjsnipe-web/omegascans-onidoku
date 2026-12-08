@@ -192,7 +192,7 @@ var _Sources = (() => {
     async getViewMoreItems() { return App.createPagedResults({ results: [] }); }
   }
   const MangaFireInfo = {
-    version: "0.1.1", name: "MangaFire (Onidoku)", author: "Custom community source",
+    version: "0.1.1", name: "MangaFire [MULTI] (Onidoku)", author: "Custom community source",
     description: "Recherche et lecture MangaFire via son API publique signée.",
     contentRating: "ADULT", websiteBaseURL: SITE, sourceTags: [], intents: 5
   };
