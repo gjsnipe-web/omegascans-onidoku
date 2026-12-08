@@ -1,11 +1,11 @@
 // Atsumaru source for Onidoku / Paperback 0.8
 "use strict";
 var _Sources = (() => {
-  const SITE = "https://atsu.moe", CDN = "https://cdn.atsu.moe", PAGE_SIZE = 20;
+  const SITE = "https://atsu.moe", CDN = "https://cdn.atsu.moe", PAGE_SIZE = 20, USER_AGENT = "AtsuAndroid/1.0.61 (Google Pixel 9; Android 16)";
   class Atsumaru {
     constructor() {
       this.requestManager = App.createRequestManager({requestsPerSecond:2,requestTimeout:25000,interceptor:{
-        interceptRequest:async(request)=>{request.headers={...request.headers,accept:"application/json, text/plain, */*",referer:SITE+"/",origin:SITE,"user-agent":await this.requestManager.getDefaultUserAgent()};return request;},
+        interceptRequest:async(request)=>{request.headers={...request.headers,accept:"application/json, text/plain, */*",referer:SITE+"/",origin:SITE,"user-agent":USER_AGENT};return request;},
         interceptResponse:async(response)=>response
       }});
     }
