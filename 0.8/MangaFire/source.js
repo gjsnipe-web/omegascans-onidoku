@@ -26,7 +26,17 @@ var _Sources = (() => {
   function sign(pathAndQuery) {
     // Match MangaFire's current URL-based VRF algorithm: UTF-8 bytes of
     // the normalized path plus the URL-encoded, sorted query string.
-    let bytes = Array.from(new TextEncoder().encode(pathAndQuery));
+    // MangaFire signs encodeURIComponent(path + raw sorted query), not raw UTF-8 bytes.
+    const encoded = encodeURIComponent(pathAndQuery);
+    const bytes = [];
+    for (let i = 0; i < encoded.length; i++) {
+      if (encoded[i] === "%") {
+        bytes.push(parseInt(encoded.slice(i + 1, i + 3), 16));
+        i += 2;
+      } else {
+        bytes.push(encoded.charCodeAt(i));
+      }
+    }
     for (const stage of stages) {
       let previous = stage.initial;
       bytes = bytes.map((byte, index) => {
@@ -45,13 +55,13 @@ var _Sources = (() => {
   }
   function apiURL(path, params) {
     if (!/^\/(?:titles(?:\/[a-z0-9]+(?:\/chapters)?)?|chapters\/\d+|top-titles|filter-options)$/i.test(path)) throw new Error("MangaFire: invalid API path");
-    const query = new URLSearchParams();
-    for (const [key, value] of Object.entries(params || {})) query.append(key, String(value));
-    query.sort();
-    const search = query.toString();
-    const token = sign(path + (search ? "?" + search : ""));
-    query.set("vrf", token);
-    return SITE + "/api" + path + "?" + query.toString();
+    const entries = Object.entries(params || {}).map(([key, value]) => [key, String(value)]);
+    entries.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+    const rawQuery = entries.map(([key, value]) => key + "=" + value).join("&");
+    const token = sign(path + (rawQuery ? "?" + rawQuery : ""));
+    const query = entries.map(([key, value]) => encodeURIComponent(key) + "=" + encodeURIComponent(value));
+    query.push("vrf=" + token);
+    return SITE + "/api" + path + "?" + query.join("&");
   }
   function obj(value, label) {
     if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("MangaFire: invalid " + label);
@@ -192,7 +202,7 @@ var _Sources = (() => {
     async getViewMoreItems() { return App.createPagedResults({ results: [] }); }
   }
   const MangaFireInfo = {
-    version: "0.1.3", name: "MangaFire [MULTI] (Onidoku)", author: "Custom community source",
+    version: "0.1.4", name: "MangaFire [MULTI] (Onidoku)", author: "Custom community source",
     description: "Recherche et lecture MangaFire via son API publique signée.",
     contentRating: "ADULT", websiteBaseURL: SITE, sourceTags: [], intents: 5
   };
