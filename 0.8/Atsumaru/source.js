@@ -13,20 +13,25 @@ var _Sources = (() => {
     async requestJSON(url){const body=await this.request(url);try{return typeof body==="string"?JSON.parse(body):body;}catch(_){throw new Error("Atsumaru: réponse JSON invalide.");}}
     imageURL(value,pageImage=false){
       if(!value)return "";
-      let raw=typeof value==="object"?(value.image||value.url||value.src||value.poster||""):String(value);
+      let raw=typeof value==="object"?(value.largeImage||value.large_image||value.mediumImage||value.medium_image||value.image||value.url||value.src||value.poster||""):String(value);
       if(!raw)return "";
+      const cdnBase=CDN+"/static/";
       if(/^https?:\/\//i.test(raw)){
-        if(!pageImage)return raw;
-        return raw.replace(/^https?:\/\/(?:www\.)?atsu\.moe\//i,CDN+"/");
+        if(/(^|\.)cdn\.atsu\.moe\//i.test(raw)){
+          if(pageImage)return raw;
+          return raw.replace(/\.avif(?=([?#]|$))/i,".webp");
+        }
+        if(/(^|\.)atsu\.moe\/static\//i.test(raw)){
+          raw=raw.replace(/^https?:\/\/(?:www\.)?atsu\.moe\/static\//i,"");
+          return cdnBase+(pageImage?raw:raw.replace(/\.avif(?=([?#]|$))/i,".webp"));
+        }
+        return raw;
       }
-      if(raw.startsWith("//"))return (pageImage?CDN:"https:")+raw;
-      raw=raw.replace(/^\/+/, "");
-      if(pageImage){
-        if(!raw.startsWith("static/"))raw="static/"+raw;
-        return CDN+"/"+raw;
-      }
-      raw=raw.replace(/^static\//,"");
-      return SITE+"/static/"+raw;
+      if(raw.startsWith("//"))raw="https:"+raw;
+      if(/^https?:\/\//i.test(raw))return this.imageURL(raw,pageImage);
+      raw=raw.replace(/^\/+/, "").replace(/^static\//,"");
+      if(!pageImage)raw=raw.replace(/\.avif(?=([?#]|$))/i,".webp");
+      return cdnBase+raw;
     }
     safeId(value){return String(value||"").trim();}
     parseNames(value){if(!Array.isArray(value))return [];return value.map(item=>typeof item==="string"?item:(item&&item.name?item.name:"")).filter(Boolean);}
