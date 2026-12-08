@@ -86,22 +86,39 @@ var _Sources = (() => {
     return results;
   }
 
-  function parseScanPanels(html) {
+  function parseScanPanels(html, slug) {
     const source = String(html || "");
-    const tags = /<a\b[^>]*>/gi;
+    const scripts = source.match(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi) || [];
     const panels = [];
-    let match;
-    while ((match = tags.exec(source)) !== null) {
-      const opening = match[0];
-      if (!/\boe-panneau-scan\b/i.test(attr(opening, "class"))) continue;
-      const href = attr(opening, "href");
-      const route = href.match(/(?:https?:\/\/[^/]+)?\/catalogue\/([^/?#]+)\/([^/?#]*scan[^/?#]*)\/vf\/?(?:[?#].*)?$/i);
-      if (!route) continue;
-      const closeIndex = source.indexOf("</a>", tags.lastIndex);
-      const inner = closeIndex >= 0 ? source.slice(tags.lastIndex, closeIndex) : "";
-      const label = clean(inner) || "Scans";
-      const panelPath = "/catalogue/" + route[1] + "/" + route[2] + "/vf/";
-      if (!panels.some(panel => panel.path === panelPath)) panels.push({ path: panelPath, label: label });
+    const seen = new Set();
+
+    for (const script of scripts) {
+      let code = script.replace(/^<script\\b[^>]*>/i, "").replace(/<\\/script>$/i, "");
+      // Ignore comments so documentation examples are not mistaken for real panels.
+      code = code.replace(/\\/\\*[\\s\\S]*?\\*\\//g, "").replace(/(^|[^:])\\/\\/.*$/gm, "$1");
+
+      const calls = code.matchAll(/\\bpanneauScan\\s*\\(\\s*(["'])(.*?)\\1\\s*,\\s*(["'])(.*?)\\3\\s*\\)/g);
+      for (const call of calls) {
+        const label = clean(call[2]);
+        const target = call[4].trim();
+        if (!label || !target) continue;
+
+        let panelPath;
+        if (/^https?:\\/\\//i.test(target)) {
+          panelPath = target;
+        } else if (target.startsWith("/")) {
+          panelPath = target;
+        } else {
+          panelPath = "/catalogue/" + encodeURIComponent(slug) + "/" + target.replace(/^\\/+/, "");
+        }
+
+        const route = panelPath.match(/(?:https?:\\/\\/[^/]+)?\\/catalogue\\/([^/?#]+)\\/([^/?#]*scan[^/?#]*)\\/vf\\/?(?:[?#].*)?$/i);
+        if (!route) continue;
+        const normalizedPath = "/catalogue/" + route[1] + "/" + route[2] + "/vf/";
+        if (seen.has(normalizedPath)) continue;
+        seen.add(normalizedPath);
+        panels.push({ path: normalizedPath, label: label });
+      }
     }
     return panels;
   }
@@ -267,7 +284,7 @@ var _Sources = (() => {
         let panels = [];
         try {
           const page = await this.request(CATALOGUE + encodeURIComponent(item.slug) + "/");
-          panels = parseScanPanels(page);
+          panels = parseScanPanels(page, item.slug);
         } catch (_) {}
         if (!panels.length) panels = [{ path: CATALOGUE + encodeURIComponent(item.slug) + "/scan/vf/", label: "Scans" }];
         for (const panel of panels) {
@@ -392,7 +409,7 @@ var _Sources = (() => {
   }
 
   const AnimeSamaScansInfo = {
-    version: "0.1.7",
+    version: "0.1.8",
     name: "Anime-Sama Scans [VF] (Onidoku)",
     author: "Custom community source",
     description: "Recherche et lecture des mangas en scans français (VF) sur Anime-Sama.",
