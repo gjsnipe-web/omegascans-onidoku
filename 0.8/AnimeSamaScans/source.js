@@ -86,6 +86,26 @@ var _Sources = (() => {
     return results;
   }
 
+  function parseScanPanels(html) {
+    const source = String(html || "");
+    const tags = /<a\b[^>]*>/gi;
+    const panels = [];
+    let match;
+    while ((match = tags.exec(source)) !== null) {
+      const opening = match[0];
+      if (!/\boe-panneau-scan\b/i.test(attr(opening, "class"))) continue;
+      const href = attr(opening, "href");
+      const route = href.match(/(?:https?:\/\/[^/]+)?\/catalogue\/([^/?#]+)\/([^/?#]*scan[^/?#]*)\/vf\/?(?:[?#].*)?$/i);
+      if (!route) continue;
+      const closeIndex = source.indexOf("</a>", tags.lastIndex);
+      const inner = closeIndex >= 0 ? source.slice(tags.lastIndex, closeIndex) : "";
+      const label = clean(inner) || "Scans";
+      const panelPath = "/catalogue/" + route[1] + "/" + route[2] + "/vf/";
+      if (!panels.some(panel => panel.path === panelPath)) panels.push({ path: panelPath, label: label });
+    }
+    return panels;
+  }
+
   function decodeJSONId(id) {
     try {
       const data = JSON.parse(decodeURIComponent(String(id)));
@@ -212,7 +232,7 @@ var _Sources = (() => {
     }
 
     async getReaderData(series) {
-      const readerURL = CATALOGUE + encodeURIComponent(series.slug) + "/scan/vf/";
+      const readerURL = series.readerPath || (CATALOGUE + encodeURIComponent(series.slug) + "/scan/vf/");
       const html = await this.request(readerURL);
       const workName = elementById(html, "titreOeuvre") || series.workName || series.title;
       if (!workName) throw new Error("Anime-Sama : nom exact de l'œuvre introuvable dans le lecteur VF.");
@@ -242,16 +262,32 @@ var _Sources = (() => {
         "&tri=pertinence&page=" + page;
       const payload = await this.requestJSON(SEARCH + "?" + params);
       const rows = parseCards(payload && payload.liste);
-      const results = rows.map(item => App.createPartialSourceManga({
-        mangaId: encodeJSONId({
-          slug: item.slug,
-          title: item.title,
-          image: item.image,
-          workName: item.title
-        }),
-        title: item.title + " [VF]",
-        image: item.image || undefined
-      }));
+      const expanded = [];
+      for (const item of rows) {
+        let panels = [];
+        try {
+          const page = await this.request(CATALOGUE + encodeURIComponent(item.slug) + "/");
+          panels = parseScanPanels(page);
+        } catch (_) {}
+        if (!panels.length) panels = [{ path: CATALOGUE + encodeURIComponent(item.slug) + "/scan/vf/", label: "Scans" }];
+        for (const panel of panels) {
+          const isDefaultScan = /\/scan\/vf\/?$/i.test(panel.path);
+          const displayTitle = isDefaultScan ? item.title : (item.title + " " + panel.label).trim();
+          expanded.push(App.createPartialSourceManga({
+            mangaId: encodeJSONId({
+              slug: item.slug,
+              title: item.title,
+              displayTitle: displayTitle,
+              image: item.image,
+              workName: item.title,
+              readerPath: panel.path
+            }),
+            title: displayTitle + " [VF]",
+            image: item.image || undefined
+          }));
+        }
+      }
+      const results = expanded;
 
       const pagination = String(payload && payload.pagination || "");
       const hasNext = /(?:page[=:\"']+\s*"?\s*[2-9]\d*|rel=[\"']next[\"']|suivant)/i.test(pagination) ||
@@ -264,20 +300,20 @@ var _Sources = (() => {
 
     async getMangaDetails(mangaId) {
       const series = decodeJSONId(mangaId);
-      const url = CATALOGUE + encodeURIComponent(series.slug) + "/";
-      const html = await this.request(url);
-      const title = elementById(html, "titreOeuvre") ||
-        clean((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]) ||
-        series.title || series.slug;
+      const readerURL = series.readerPath || (CATALOGUE + encodeURIComponent(series.slug) + "/scan/vf/");
+      const html = await this.request(readerURL);
+      const workName = elementById(html, "titreOeuvre") || series.workName || series.title || series.slug;
+      const title = workName.trim() || series.displayTitle || series.slug;
       const image = metaContent(html, "og:image") || series.image || "";
       const description = metaContent(html, "description") || "";
       const data = {
         slug: series.slug,
         title: title,
+        displayTitle: series.displayTitle || title,
         image: absolute(image),
-        workName: title
+        workName: workName,
+        readerPath: readerURL
       };
-
       return App.createSourceManga({
         id: encodeJSONId(data),
         mangaInfo: App.createMangaInfo({
@@ -348,7 +384,7 @@ var _Sources = (() => {
 
     getMangaShareUrl(mangaId) {
       const series = decodeJSONId(mangaId);
-      return CATALOGUE + encodeURIComponent(series.slug) + "/scan/vf/";
+      return series.readerPath || (CATALOGUE + encodeURIComponent(series.slug) + "/scan/vf/");
     }
 
     async getHomePageSections() { return; }
@@ -356,7 +392,7 @@ var _Sources = (() => {
   }
 
   const AnimeSamaScansInfo = {
-    version: "0.1.6",
+    version: "0.1.7",
     name: "Anime-Sama Scans [VF] (Onidoku)",
     author: "Custom community source",
     description: "Recherche et lecture des mangas en scans français (VF) sur Anime-Sama.",
