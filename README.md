@@ -19,14 +19,6 @@ These sources connect to the websites' publicly accessible endpoints. They are i
 
 ## Sources
 
-### Anime-Sama Scans [VF]
-
-- Website: https://anime-sama.to
-- Scope: manga scans only, with the catalogue search restricted to works tagged **Scans** and **VF**.
-- Search: Anime-Sama's catalogue fragment endpoint, which returns JSON containing the result-card HTML.
-- Chapter list: the scan reader's `get_nb_chap_et_img.php` endpoint.
-- Chapter reader: page URLs built from the chapter image counts returned by that endpoint.
-
 ### Ortega Scan
 
 - Website: https://ortegascans.fr
