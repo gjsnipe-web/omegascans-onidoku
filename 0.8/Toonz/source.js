@@ -133,7 +133,7 @@ var _Sources = (() => {
         found.set(slug, { slug, path, title, image });
       }
       const results = Array.from(found.values()).map((item) => App.createPartialSourceManga({
-        mangaId: this.encodeSeries(item), title: item.title, image: item.image || undefined
+        mangaId: this.encodeSeries(item), title: item.title + " [EN]", image: item.image || undefined
       }));
       const hasNext = /aria-label=["']Go to next page["']/.test(html);
       return App.createPagedResults({ results, metadata: hasNext ? { page: page + 1 } : undefined });
@@ -149,7 +149,7 @@ var _Sources = (() => {
       return App.createSourceManga({
         id: mangaId,
         mangaInfo: App.createMangaInfo({
-          titles: [data.title],
+          titles: [data.title + " [EN]"],
           image: data.cover || undefined,
           desc: data.description || "",
           status: data.status || "Unknown",
@@ -226,7 +226,7 @@ var _Sources = (() => {
   }
 
   const ToonzInfo = {
-    version: "0.1.1",
+    version: "0.1.2",
     name: "Toonz [EN] (Onidoku)",
     author: "Custom community source",
     description: "Search and read Toonz manga and manhwa using its catalogue and chapter API.",
