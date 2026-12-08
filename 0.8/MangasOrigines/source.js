@@ -89,21 +89,27 @@ var _Sources = (() => {
     async getSearchResults(query, metadata) {
       const title = String(query && query.title || "").trim();
       if (!title) return App.createPagedResults({ results: [] });
-      const html = await this.request(SITE + "/catalogues/?s=" + encodeURIComponent(title));
+      const searchURL = SITE + "/wp-admin/admin-ajax.php?action=madara_child_search&term=" + encodeURIComponent(title);
+      const raw = await this.request(searchURL);
+      let payload;
+      try {
+        payload = JSON.parse(raw);
+      } catch (_) {
+        throw new Error("Mangas Origines : réponse de recherche JSON invalide.");
+      }
+      if (!payload || payload.success !== true || !Array.isArray(payload.data)) {
+        throw new Error("Mangas Origines : réponse de recherche inattendue.");
+      }
       const results = [];
-      const links = html.match(/<a\b[^>]*class=['"][^'"]*\bori-cat-card\b[^'"]*['"][^>]*>[\s\S]*?<\/a>/gi) || [];
-      for (const card of links) {
-        const opening = card.match(/^<a\b[^>]*>/i);
-        const href = opening ? attr(opening[0], "href") : "";
-        const mangaId = slugFromURL(href);
-        if (!mangaId) continue;
-        const titleBlock = classBlock(card, "ori-card-title", "span|div|h[1-6]");
-        const name = clean(titleBlock) || clean(card);
-        if (!name) continue;
+      for (const item of payload.data) {
+        const name = String(item && item.title || "").trim();
+        const url = absolute(item && item.url || "");
+        const mangaId = slugFromURL(url);
+        if (!name || !mangaId) continue;
         results.push(App.createPartialSourceManga({
           mangaId,
           title: name + " [FR]",
-          image: imageFrom(classBlock(card, "ori-card-cover", "div|figure|a")) || imageFrom(card)
+          image: absolute(item.thumb || "") || undefined
         }));
       }
       return App.createPagedResults({ results, metadata: undefined });
@@ -207,7 +213,7 @@ var _Sources = (() => {
   }
 
   const MangasOriginesInfo = {
-    version: "0.1.0",
+    version: "0.1.1",
     name: "Mangas Origines [FR] (Onidoku)",
     author: "Custom community source",
     description: "Recherche, fiches, chapitres et lecture de Mangas Origines.",
