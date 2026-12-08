@@ -294,7 +294,7 @@ var _Sources = (() => {
       const reader = await this.getReaderData(series);
       return reader.chapterKeys.map((key, index) => {
         const label = reader.chapterLabels ? reader.chapterLabels[index] : "Chapitre " + key;
-        const chapterMatch = label.match(/^Chapitre\s+(-?\\d+(?:\\.\\d+)?)/i);
+        const chapterMatch = label.match(/^Chapitre\s+(-?\d+(?:\.\d+)?)/i);
         const number = chapterMatch ? Number(chapterMatch[1]) : index + 1;
         const chapterId = encodeJSONId({
           slug: series.slug,
@@ -354,7 +354,7 @@ var _Sources = (() => {
   }
 
   const AnimeSamaScansInfo = {
-    version: "0.1.3",
+    version: "0.1.4",
     name: "Anime-Sama Scans [VF] (Onidoku)",
     author: "Custom community source",
     description: "Recherche et lecture des mangas en scans français (VF) sur Anime-Sama.",
