@@ -227,7 +227,7 @@ var _Sources = (() => {
 
   const ToonzInfo = {
     version: "0.1.0",
-    name: "Toonz (Onidoku)",
+    name: "Toonz [EN] (Onidoku)",
     author: "Custom community source",
     description: "Search and read Toonz manga and manhwa using its catalogue and chapter API.",
     contentRating: "ADULT",
