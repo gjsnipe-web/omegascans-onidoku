@@ -88,31 +88,31 @@ var _Sources = (() => {
 
   function parseScanPanels(html, slug) {
     const source = String(html || "");
-    const scripts = source.match(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi) || [];
+    const scripts = source.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
     const panels = [];
     const seen = new Set();
 
     for (const script of scripts) {
-      let code = script.replace(/^<script\\b[^>]*>/i, "").replace(/<\\/script>$/i, "");
+      let code = script.replace(/^<script\b[^>]*>/i, "").replace(/<\/script>$/i, "");
       // Ignore comments so documentation examples are not mistaken for real panels.
-      code = code.replace(/\\/\\*[\\s\\S]*?\\*\\//g, "").replace(/(^|[^:])\\/\\/.*$/gm, "$1");
+      code = code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
-      const calls = code.matchAll(/\\bpanneauScan\\s*\\(\\s*(["'])(.*?)\\1\\s*,\\s*(["'])(.*?)\\3\\s*\\)/g);
+      const calls = code.matchAll(/\bpanneauScan\s*\(\s*(["'])(.*?)\1\s*,\s*(["'])(.*?)\3\s*\)/g);
       for (const call of calls) {
         const label = clean(call[2]);
         const target = call[4].trim();
         if (!label || !target) continue;
 
         let panelPath;
-        if (/^https?:\\/\\//i.test(target)) {
+        if (/^https?:\/\//i.test(target)) {
           panelPath = target;
         } else if (target.startsWith("/")) {
           panelPath = target;
         } else {
-          panelPath = "/catalogue/" + encodeURIComponent(slug) + "/" + target.replace(/^\\/+/, "");
+          panelPath = "/catalogue/" + encodeURIComponent(slug) + "/" + target.replace(/^\/+/, "");
         }
 
-        const route = panelPath.match(/(?:https?:\\/\\/[^/]+)?\\/catalogue\\/([^/?#]+)\\/([^/?#]*scan[^/?#]*)\\/vf\\/?(?:[?#].*)?$/i);
+        const route = panelPath.match(/(?:https?:\/\/[^/]+)?\/catalogue\/([^/?#]+)\/([^/?#]*scan[^/?#]*)\/vf\/?(?:[?#].*)?$/i);
         if (!route) continue;
         const normalizedPath = "/catalogue/" + route[1] + "/" + route[2] + "/vf/";
         if (seen.has(normalizedPath)) continue;
