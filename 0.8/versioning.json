@@ -74,6 +74,12 @@
       "name": "Anime-Sama Scans [VF]",
       "version": "0.1.9",
       "websiteBaseURL": "https://anime-sama.to"
+    },
+    {
+      "id": "SushiScan",
+      "name": "SushiScan [FR]",
+      "version": "0.1.0",
+      "websiteBaseURL": "https://sushiscan.net"
     }
   ]
 }
