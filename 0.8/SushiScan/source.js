@@ -193,7 +193,7 @@ var _Sources = (() => {
             const ch = html[i];
             if (inString) {
               if (escaped) escaped = false;
-              else if (ch === "\\\\") escaped = true;
+              else if (ch === "\\") escaped = true;
               else if (ch === '"') inString = false;
             } else if (ch === '"') inString = true;
             else if (ch === "{") depth++;
@@ -220,8 +220,8 @@ var _Sources = (() => {
 
       // Repli pour les pages qui exposent déjà leurs images dans le HTML.
       if (!pages.length) {
-        for (const tag of (html.match(/<img\\b[^>]*>/gi) || [])) {
-          if (!/\\bts-main-image\\b/i.test(attr(tag, "class"))) continue;
+        for (const tag of (html.match(/<img\b[^>]*>/gi) || [])) {
+          if (!/\bts-main-image\b/i.test(attr(tag, "class"))) continue;
           const image = absolute(attr(tag, "data-src") || attr(tag, "data-lazy-src") || attr(tag, "src") || attr(tag, "data-original"));
           if (image && !/^data:image/i.test(image) && !pages.includes(image)) pages.push(image);
         }
