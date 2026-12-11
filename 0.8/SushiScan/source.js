@@ -180,10 +180,51 @@ var _Sources = (() => {
         absolute("/" + String(chapterId || "").replace(/^\/+/, ""));
       const html = await this.request(url);
       const pages = [];
-      for (const tag of (html.match(/<img\b[^>]*>/gi) || [])) {
-        if (!/\bts-main-image\b/i.test(attr(tag, "class"))) continue;
-        const image = absolute(attr(tag, "data-src") || attr(tag, "data-lazy-src") || attr(tag, "src") || attr(tag, "data-original"));
-        if (image && !/^data:image/i.test(image) && !pages.includes(image)) pages.push(image);
+
+      // SushiScan injecte la liste complète des images dans ts_reader.run(...).
+      // Les balises img.ts-main-image ne sont créées qu'ensuite par JavaScript.
+      const marker = "ts_reader.run(";
+      const markerIndex = html.indexOf(marker);
+      if (markerIndex >= 0) {
+        const start = html.indexOf("{", markerIndex + marker.length);
+        if (start >= 0) {
+          let depth = 0, inString = false, escaped = false, end = -1;
+          for (let i = start; i < html.length; i++) {
+            const ch = html[i];
+            if (inString) {
+              if (escaped) escaped = false;
+              else if (ch === "\\\\") escaped = true;
+              else if (ch === '"') inString = false;
+            } else if (ch === '"') inString = true;
+            else if (ch === "{") depth++;
+            else if (ch === "}") {
+              depth--;
+              if (depth === 0) { end = i + 1; break; }
+            }
+          }
+          if (end > start) {
+            try {
+              const config = JSON.parse(html.slice(start, end));
+              for (const source of (config.sources || [])) {
+                for (const image of (source.images || [])) {
+                  const normalized = absolute(image);
+                  if (normalized && !/^data:image/i.test(normalized) && !pages.includes(normalized)) pages.push(normalized);
+                }
+              }
+            } catch (_) {
+              // Si le format du script change, on tente aussi les balises image classiques.
+            }
+          }
+        }
+      }
+
+      // Repli pour les pages qui exposent déjà leurs images dans le HTML.
+      if (!pages.length) {
+        for (const tag of (html.match(/<img\\b[^>]*>/gi) || [])) {
+          if (!/\\bts-main-image\\b/i.test(attr(tag, "class"))) continue;
+          const image = absolute(attr(tag, "data-src") || attr(tag, "data-lazy-src") || attr(tag, "src") || attr(tag, "data-original"));
+          if (image && !/^data:image/i.test(image) && !pages.includes(image)) pages.push(image);
+        }
       }
       if (!pages.length) throw new Error("SushiScan : impossible de détecter les pages de ce chapitre ou volume.");
       return App.createChapterDetails({ id: chapterId, mangaId, pages });
